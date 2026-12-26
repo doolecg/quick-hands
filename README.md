@@ -157,7 +157,7 @@ Tests in the game:
     ./gradlew -p ports/26.4-fabric runGameTest
     ./gradlew -p ports/26.4-fabric runClientGameTest
 
-`./gradlew runClientDrive` plays the main steps in a NeoForge client on its own. It needs a flat world in `run/drive/saves/drive`. How the pictures and the video are made is in [tools/promo](tools/promo/README.md).
+`./gradlew runClientDrive` plays the main steps in a NeoForge client on its own. It needs a flat world in `run/drive/saves/drive`.
 
 ## Report a problem
 

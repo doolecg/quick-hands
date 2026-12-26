@@ -10,5 +10,6 @@ run/
 .settings/
 bin/
 
-# Too large for git. tools/promo/render.py makes it.
-docs/store/quick-hands.mp4
+# Only on the owner's computer: scripts, the film, and the text and pictures for the store page.
+tools/
+docs/store/

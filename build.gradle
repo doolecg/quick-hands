@@ -65,23 +65,6 @@ neoForge {
             programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'drive'
             loadedMods = [mods.quickhands, mods.quickhands_test]
         }
-        // Films the scenes of the store page. See tools/promo/README.md.
-        promo {
-            client()
-            gameDirectory = file('run/drive')
-            sourceSet = sourceSets.gametest
-            // -Phand: play on the set yourself, and the way you move the mouse is written to hand.jsonl.
-            def hand = project.hasProperty('hand')
-            systemProperty 'quickhands.promo', file(hand ? 'run/hand' : 'run/promo').absolutePath
-            systemProperty 'quickhands.promo.hand', hand.toString()
-            // Films only some scenes: -Pscenes=arrive,walk
-            systemProperty 'quickhands.promo.scenes', (project.findProperty('scenes') ?: '').toString()
-            systemProperty 'quickhands.promo.moves', file('tools/promo/hand.csv').absolutePath
-            // In points: on a Retina screen this is 1920 x 1080 pixels. On others: -PpromoSize=1920x1080
-            def size = (project.findProperty('promoSize') ?: (hand ? '1600x900' : '960x540')).toString().split('x')
-            programArguments.addAll '--width', size[0], '--height', size[1], '--quickPlaySingleplayer', 'promo'
-            loadedMods = [mods.quickhands, mods.quickhands_test]
-        }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('run/gametest')
@@ -127,4 +110,10 @@ test {
 // Without this the server console ignores what is typed, "stop" included.
 tasks.matching { it.name == 'runServer' }.configureEach {
     standardInput = System.in
+}
+
+// Scripts that are only on the owner's computer.
+def local = file('tools/promo/promo.gradle')
+if (local.exists()) {
+    apply from: local
 }
