@@ -8,16 +8,24 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
-/** The settings in {@code config/quickhands.json}. A file that cannot be used is left alone and the defaults apply. */
+/**
+ * The settings in {@code config/quickhands.json}. A file that cannot be used is left alone and the defaults apply,
+ * until settings are saved from the game. It is then kept under another name.
+ */
 public final class QuickHandsConfig {
     private static final long MAX_FILE_BYTES = 16 * 1024;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
+    private final Path file;
     private final FileLayout values;
+    private boolean fileUnusable;
 
-    private QuickHandsConfig(FileLayout values) {
+    private QuickHandsConfig(Path file, FileLayout values, boolean fileUnusable) {
+        this.file = file;
         this.values = values;
+        this.fileUnusable = fileUnusable;
     }
 
     /** The master switch. On a server it switches the mod off for everyone. */
@@ -25,26 +33,84 @@ public final class QuickHandsConfig {
         return values.enabled;
     }
 
+    public void setEnabled(boolean enabled) {
+        values.enabled = enabled;
+    }
+
+    /** Whether letting go of the button after a drag also leaves mouse mode. */
+    public boolean leaveAfterDrag() {
+        return values.leaveAfterDrag;
+    }
+
+    public void setLeaveAfterDrag(boolean leaveAfterDrag) {
+        values.leaveAfterDrag = leaveAfterDrag;
+    }
+
     public boolean sound() {
         return values.sound;
+    }
+
+    public void setSound(boolean sound) {
+        values.sound = sound;
     }
 
     public boolean numbers() {
         return values.numbers;
     }
 
+    public void setNumbers(boolean numbers) {
+        values.numbers = numbers;
+    }
+
     public boolean outlines() {
         return values.outlines;
     }
 
+    public void setOutlines(boolean outlines) {
+        values.outlines = outlines;
+    }
+
+    /** Whether buttons appear beside a block the cursor rests on. */
+    public boolean buttons() {
+        return values.buttons;
+    }
+
+    public void setButtons(boolean buttons) {
+        values.buttons = buttons;
+    }
+
+    /** Whether the keys that take and put everything are shown under the crosshair. */
+    public boolean keyHints() {
+        return values.keyHints;
+    }
+
+    public void setKeyHints(boolean keyHints) {
+        values.keyHints = keyHints;
+    }
+
     static QuickHandsConfig load(Path file) {
-        FileLayout layout = null;
-        if (Files.isRegularFile(file)) {
-            layout = read(file);
-        } else {
-            writeDefaults(file);
+        if (!Files.isRegularFile(file)) {
+            QuickHandsConfig defaults = new QuickHandsConfig(file, new FileLayout(), false);
+            defaults.save();
+            return defaults;
         }
-        return new QuickHandsConfig(layout != null ? layout : new FileLayout());
+        FileLayout layout = read(file);
+        return new QuickHandsConfig(file, layout != null ? layout : new FileLayout(), layout == null);
+    }
+
+    public void save() {
+        try {
+            Files.createDirectories(file.getParent());
+            if (fileUnusable) {
+                Files.move(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
+                fileUnusable = false;
+            }
+            try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                GSON.toJson(values, writer);
+            }
+        } catch (IOException | RuntimeException e) {
+            QuickHands.LOGGER.warn("Could not write {}: {}", file.getFileName(), e.toString());
+        }
     }
 
     private static FileLayout read(Path file) {
@@ -62,22 +128,17 @@ public final class QuickHandsConfig {
         }
     }
 
-    private static void writeDefaults(Path file) {
-        try {
-            Files.createDirectories(file.getParent());
-            try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                GSON.toJson(new FileLayout(), writer);
-            }
-        } catch (IOException | RuntimeException e) {
-            QuickHands.LOGGER.warn("Could not create {}: {}", file.getFileName(), e.toString());
-        }
-    }
-
-    /** The file as Gson reads and writes it. An option missing from the file keeps the value given here. */
+    /**
+     * The file as Gson reads and writes it. An option missing from the file keeps the value given here. Volatile, because
+     * in singleplayer the server reads what the settings screen changes.
+     */
     private static final class FileLayout {
-        boolean enabled = true;
-        boolean sound = true;
-        boolean numbers = true;
-        boolean outlines = true;
+        volatile boolean enabled = true;
+        volatile boolean leaveAfterDrag = true;
+        volatile boolean sound = true;
+        volatile boolean numbers = true;
+        volatile boolean outlines = true;
+        volatile boolean buttons = true;
+        volatile boolean keyHints = true;
     }
 }

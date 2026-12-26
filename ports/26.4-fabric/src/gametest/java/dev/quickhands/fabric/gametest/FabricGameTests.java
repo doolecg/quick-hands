@@ -221,6 +221,21 @@ public final class FabricGameTests {
     }
 
     @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void split_uses_every_stack_of_the_item(GameTestHelper helper) {
+        run("split_uses_every_stack_of_the_item", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void split_empties_the_hand_last(GameTestHelper helper) {
+        run("split_empties_the_hand_last", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void chest_takes_every_stack_of_the_item(GameTestHelper helper) {
+        run("chest_takes_every_stack_of_the_item", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
     public void forced_logs_go_to_input(GameTestHelper helper) {
         run("forced_logs_go_to_input", helper);
     }
@@ -378,5 +393,95 @@ public final class FabricGameTests {
     @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
     public void two_players_one_furnace(GameTestHelper helper) {
         run("two_players_one_furnace", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_all_empties_furnaces(GameTestHelper helper) {
+        run("take_all_empties_furnaces", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_output_leaves_the_rest(GameTestHelper helper) {
+        run("take_output_leaves_the_rest", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_input_leaves_the_rest(GameTestHelper helper) {
+        run("take_input_leaves_the_rest", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_all_loads_furnaces(GameTestHelper helper) {
+        run("put_all_loads_furnaces", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_input_uses_the_hand_first(GameTestHelper helper) {
+        run("put_input_uses_the_hand_first", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_input_goes_on_with_the_next_ore(GameTestHelper helper) {
+        run("put_input_goes_on_with_the_next_ore", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_fuel_spares_wood(GameTestHelper helper) {
+        run("put_fuel_spares_wood", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void buttons_need_reach_and_the_right_slot(GameTestHelper helper) {
+        run("buttons_need_reach_and_the_right_slot", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_all_from_a_chest_stops_when_full(GameTestHelper helper) {
+        run("take_all_from_a_chest_stops_when_full", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_all_keeps_the_hotbar(GameTestHelper helper) {
+        run("put_all_keeps_the_hotbar", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_all_keeps_the_tool_in_the_hand(GameTestHelper helper) {
+        run("put_all_keeps_the_tool_in_the_hand", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_all_fills_the_next_chest(GameTestHelper helper) {
+        run("put_all_fills_the_next_chest", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_all_only_from_what_opens(GameTestHelper helper) {
+        run("take_all_only_from_what_opens", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void buttons_respect_a_refused_click(GameTestHelper helper) {
+        run("buttons_respect_a_refused_click", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_all_from_a_brewing_stand(GameTestHelper helper) {
+        run("take_all_from_a_brewing_stand", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void take_all_from_a_machine_takes_its_output(GameTestHelper helper) {
+        run("take_all_from_a_machine_takes_its_output", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void put_all_into_a_machine_uses_the_hand(GameTestHelper helper) {
+        run("put_all_into_a_machine_uses_the_hand", helper);
+    }
+
+    @GameTest(structure = EMPTY, maxTicks = QuickHandsGameTests.MAX_TICKS)
+    public void lootr_gives_each_player_their_own_loot(GameTestHelper helper) {
+        run("lootr_gives_each_player_their_own_loot", helper);
     }
 }

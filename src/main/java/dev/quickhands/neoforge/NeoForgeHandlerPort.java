@@ -1,5 +1,6 @@
 package dev.quickhands.neoforge;
 
+import dev.quickhands.item.Action;
 import dev.quickhands.item.Fuels;
 import dev.quickhands.item.ItemPort;
 import dev.quickhands.item.MenuSlots;
@@ -9,6 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -159,6 +161,40 @@ final class NeoForgeHandlerPort implements ItemPort {
                 }
             }
             menu.takeByHand(receiver, this::shown);
+        }
+    }
+
+    @Override
+    public boolean isStorage() {
+        return MenuSlots.isStorage(player, level, pos, size());
+    }
+
+    @Override
+    public void take(Action action, ServerPlayer player, ToIntFunction<ItemStack> room, Consumer<ItemStack> receiver) {
+        if (action != Action.TAKE_ALL || !isStorage()) {
+            takeOutputs(player, receiver);
+            return;
+        }
+        for (ResourceHandler<ItemResource> handler : handlers) {
+            boolean took = false;
+            for (int index = 0; index < handler.size(); index++) {
+                ItemResource resource = handler.getResource(index);
+                int amount = resource.isEmpty() ? 0 : Math.min(handler.getAmountAsInt(index), room.applyAsInt(resource.toStack(1)));
+                if (amount > 0) {
+                    int extracted;
+                    try (Transaction transaction = Transaction.openRoot()) {
+                        extracted = handler.extract(index, resource, amount, transaction);
+                        transaction.commit();
+                    }
+                    if (extracted > 0) {
+                        receiver.accept(resource.toStack(extracted));
+                        took = true;
+                    }
+                }
+            }
+            if (took) {
+                return;
+            }
         }
     }
 

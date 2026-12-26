@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -62,6 +63,28 @@ public final class MenuSlots implements AutoCloseable {
         } catch (RuntimeException e) {
             QuickHands.LOGGER.debug("The menu of the block at {} could not be read", pos, e);
             return none();
+        }
+    }
+
+    /** Whether a player can open the block and put anything in any of its slots, as in a chest. */
+    public static boolean isStorage(@Nullable ServerPlayer player, Level level, BlockPos pos, int size) {
+        if (player == null) {
+            return false;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof LidBlockEntity) {
+            return true;
+        }
+        try {
+            if (!(blockEntity instanceof MenuProvider) && level.getBlockState(pos).getMenuProvider(level, pos) == null) {
+                return false;
+            }
+        } catch (RuntimeException e) {
+            return false;
+        }
+        try (MenuSlots menu = open(player, level, pos, size)) {
+            return menu.menu != null && menu.ownSlots().findAny().isPresent()
+                    && menu.ownSlots().allMatch(slot -> takesAnything(slot) && slot.mayPickup(player));
         }
     }
 

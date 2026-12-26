@@ -2,9 +2,11 @@ package dev.quickhands.fabric.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import dev.quickhands.QuickHands;
 import dev.quickhands.client.Keys;
 import dev.quickhands.client.MouseMode;
 import dev.quickhands.client.ScreenProjector;
+import dev.quickhands.client.SettingsScreen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -13,8 +15,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -34,12 +38,15 @@ public final class MouseModeClientTest implements FabricClientGameTest {
             minecraft.options.guiScale().set(3);
             minecraft.resizeGui();
         });
+        // Most steps drag more than once.
+        QuickHands.config().setLeaveAfterDrag(false);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             Wall wall = new Wall(context, world.getServer(), world.getConnection());
             wall.build();
             entering(context, wall);
             filling(context, wall);
             collecting(context, wall);
+            manyStacks(context, wall);
             movingAround(context, wall);
             escape(context, wall);
             openingChat(context, wall);
@@ -47,6 +54,9 @@ public final class MouseModeClientTest implements FabricClientGameTest {
             thereAndBack(context, wall);
             wrongItem(context, wall);
             longWall(context, wall);
+            leavingAfterDrag(context, wall);
+            lookingAndPressing(context, wall);
+            settings(context);
         }
     }
 
@@ -109,6 +119,22 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         wall.expect(2, 0, 0, 0, 0, 0, 0, 0, 0);
         check(wall.onServer(player -> player.getInventory().countItem(Items.IRON_INGOT)) == 32, "not all ingots were collected");
         check(wall.onServer(player -> player.containerMenu == player.inventoryMenu), "a right-click opened a furnace");
+    }
+
+    /** Six stacks over four furnaces, which is more than they hold. */
+    private static void manyStacks(ClientGameTestContext context, Wall wall) {
+        wall.setUp("coal 64");
+        for (String slot : List.of("hotbar.4", "hotbar.8", "inventory.0", "inventory.13", "inventory.26")) {
+            wall.command("item replace entity @a " + slot + " with coal 64");
+        }
+        context.waitTicks(5);
+        startSweep(context, wall);
+        context.takeScreenshot("4b-many-stacks");
+        context.getInput().releaseMouse(LEFT);
+        context.waitTicks(8);
+        wall.expect(1, 64, 64, 64, 64, 0, 0, 0, 0);
+        check(wall.carried() == 128, "128 coal should be left, not " + wall.carried());
+        check(wall.onServer(player -> player.getMainHandItem().getCount()) == 64, "the hand was not used last");
     }
 
     private static void movingAround(ClientGameTestContext context, Wall wall) {
@@ -314,8 +340,12 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         wall.command("fill -12 -59 3 12 -58 3 air");
         wall.command("fill -12 -58 2 12 -58 2 furnace[facing=north]");
         wall.command("tp @a 10.5 -60 0.5 0 0");
+        // The coal from the death a few steps back is still lying about. Picked up on the way, it would be shared out too.
+        wall.command("kill @e[type=item]");
+        wall.command("clear @a");
         wall.command("item replace entity @a weapon.mainhand with coal 64");
         context.waitTicks(10);
+        check(wall.carried() == 64, "the long wall starts with " + wall.carried() + " coal");
         context.getInput().pressKey(Keys.toggle());
         context.waitTicks(2);
         wall.pointAt(new Vec3(10.5, -57.5, 2));
@@ -340,6 +370,83 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         context.getInput().pressKey(Keys.toggle());
         context.waitTicks(2);
         check(!active(context) && grabbed(context), "the key does not leave mouse mode");
+    }
+
+    private static void leavingAfterDrag(ClientGameTestContext context, Wall wall) {
+        QuickHands.config().setLeaveAfterDrag(true);
+        wall.command("fill -12 -58 2 12 -58 2 air");
+        wall.setUp("coal 64");
+        context.getInput().pressKey(Keys.toggle());
+        context.waitTicks(2);
+        startSweep(context, wall);
+        context.getInput().releaseMouse(LEFT);
+        context.waitTicks(8);
+        context.takeScreenshot("10-left-after-drag");
+        check(!active(context) && grabbed(context), "letting go after filling did not leave mouse mode");
+        wall.expect(1, 16, 16, 16, 16, 0, 0, 0, 0);
+
+        wall.command("item replace block " + wall.at(1) + " container.2 with iron_ingot 4");
+        context.getInput().pressKey(Keys.toggle());
+        context.waitTicks(2);
+        // Above the wall, where there is nothing to collect.
+        wall.pointAt(new Vec3(0.5, -56, 3));
+        context.waitTick();
+        context.getInput().pressMouse(RIGHT);
+        context.waitTicks(3);
+        check(active(context), "a click on nothing left mouse mode");
+        wall.point(1);
+        context.waitTick();
+        context.getInput().pressMouse(RIGHT);
+        context.waitTicks(5);
+        check(!active(context) && grabbed(context), "letting go after collecting did not leave mouse mode");
+        check(wall.onServer(player -> player.getInventory().countItem(Items.IRON_INGOT)) == 4, "the ingots were not collected");
+    }
+
+    /** Take all and Put all work on the block under the crosshair, without mouse mode. */
+    private static void lookingAndPressing(ClientGameTestContext context, Wall wall) {
+        wall.setUp("coal 40");
+        wall.command("item replace block " + wall.at(1) + " container.2 with iron_ingot 4");
+        context.runOnClient(minecraft -> minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(1.5, -57.5, 3)));
+        context.waitTicks(10);
+        context.takeScreenshot("10b-key-hints");
+        context.getInput().pressKey(Keys.takeAll());
+        context.waitTicks(5);
+        wall.expect(2, 0, 0, 0, 0, 0, 0, 0, 0);
+        check(wall.onServer(player -> player.getInventory().countItem(Items.IRON_INGOT)) == 4, "the key did not take the ingots");
+        context.getInput().pressKey(Keys.putAll());
+        context.waitTicks(5);
+        wall.expect(1, 0, 40, 0, 0, 0, 0, 0, 0);
+        check(!active(context) && grabbed(context), "the keys started mouse mode");
+        // Nothing there: nothing happens.
+        wall.command("tp @a 0.5 -60 0.5 0 -80");
+        context.waitTicks(5);
+        context.getInput().pressKey(Keys.takeAll());
+        context.waitTicks(3);
+        wall.expect(1, 0, 40, 0, 0, 0, 0, 0, 0);
+    }
+
+    private static void settings(ClientGameTestContext context) {
+        context.setScreen(() -> new SettingsScreen(null));
+        context.waitTicks(5);
+        context.takeScreenshot("11-settings");
+        // The first button of the list. It cannot be found by its text, which has the key in it.
+        Vector2f button = context.computeOnClient(minecraft -> {
+            Window window = minecraft.getWindow();
+            return new Vector2f(window.getScreenWidth() / 2f, 47f * window.getScreenHeight() / window.getGuiScaledHeight());
+        });
+        context.getInput().setCursorPos(button.x, button.y);
+        context.getInput().pressMouse(LEFT);
+        context.waitTicks(2);
+        context.takeScreenshot("12-settings-key");
+        context.getInput().pressKey(InputConstants.KEY_J);
+        context.waitTicks(2);
+        check(context.computeOnClient(minecraft -> Keys.toggle().saveString()).equals("key.keyboard.j"), "the key was not changed");
+        context.runOnClient(minecraft -> {
+            Keys.toggle().setKey(Keys.toggle().getDefaultKey());
+            KeyMapping.resetMapping();
+        });
+        context.setScreen(() -> null);
+        context.waitTicks(2);
     }
 
     private static void startSweep(ClientGameTestContext context, Wall wall) {

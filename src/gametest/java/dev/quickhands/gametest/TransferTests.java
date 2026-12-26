@@ -5,6 +5,7 @@ import static dev.quickhands.gametest.TestSupport.done;
 import static dev.quickhands.gametest.TestSupport.equal;
 import static dev.quickhands.gametest.TestSupport.furnace;
 import static dev.quickhands.gametest.TestSupport.moveTo;
+import static dev.quickhands.gametest.TestSupport.named;
 import static dev.quickhands.gametest.TestSupport.player;
 
 import dev.quickhands.network.Payloads;
@@ -182,6 +183,45 @@ public final class TransferTests {
             release(player);
             input(helper, furnaces, 64);
             inHand(helper, player, 60);
+            done(helper, player);
+        });
+        tests.put("split_uses_every_stack_of_the_item", helper -> {
+            var furnaces = furnaces(helper, 4);
+            ServerPlayer player = holding(helper, Items.COAL, 10);
+            int other = (player.getInventory().getSelectedSlot() + 1) % 9;
+            player.getInventory().setItem(other, new ItemStack(Items.COAL, 64));
+            player.getInventory().setItem(20, new ItemStack(Items.COAL, 64));
+            player.getInventory().setItem(21, new ItemStack(Items.CHARCOAL, 64));
+            player.getInventory().setItem(22, named(Items.COAL, 5, "Keep"));
+            touch(helper, player, spots(4));
+            release(player);
+            fuel(helper, furnaces, 35, 35, 34, 34);
+            equal(helper, carried(player, Items.COAL), 5, "coal left, all of it named");
+            equal(helper, carried(player, Items.CHARCOAL), 64, "charcoal left");
+            done(helper, player);
+        });
+        tests.put("split_empties_the_hand_last", helper -> {
+            var furnaces = furnaces(helper, 2);
+            ServerPlayer player = holding(helper, Items.RAW_IRON, 40);
+            int other = (player.getInventory().getSelectedSlot() + 1) % 9;
+            player.getInventory().setItem(other, new ItemStack(Items.RAW_IRON, 64));
+            player.getInventory().setItem(20, new ItemStack(Items.RAW_IRON, 64));
+            touch(helper, player, spots(2));
+            release(player);
+            input(helper, furnaces, 64, 64);
+            inHand(helper, player, 40);
+            equal(helper, carried(player, Items.RAW_IRON), 40, "raw iron left");
+            done(helper, player);
+        });
+        tests.put("chest_takes_every_stack_of_the_item", helper -> {
+            Container chest = container(helper, spot(0), Blocks.CHEST);
+            ServerPlayer player = holding(helper, Items.COBBLESTONE, 64);
+            player.getInventory().setItem(20, new ItemStack(Items.COBBLESTONE, 64));
+            player.getInventory().setItem(21, new ItemStack(Items.DIRT, 64));
+            touch(helper, player, spot(0));
+            release(player);
+            equal(helper, chest.countItem(Items.COBBLESTONE), 128, "cobblestone in the chest");
+            equal(helper, carried(player, Items.DIRT), 64, "dirt left");
             done(helper, player);
         });
         tests.put("forced_logs_go_to_input", helper -> {
@@ -414,14 +454,19 @@ public final class TransferTests {
             done(helper, player);
         });
         tests.put("ignored_tag_skipped", helper -> {
-            Container barrel = container(helper, spot(0), Blocks.BARREL);
+            Container dropper = container(helper, spot(0), Blocks.DROPPER);
             ServerPlayer player = holding(helper, Items.COAL, 10);
             touch(helper, player, spot(0));
             release(player);
-            equal(helper, barrel.countItem(Items.COAL), 0, "coal in the ignored barrel");
+            equal(helper, dropper.countItem(Items.COAL), 0, "coal in the ignored dropper");
             done(helper, player);
         });
         tests.put("loot_chest_makes_its_loot_first", helper -> {
+            if (ButtonTests.lootrIsLoaded()) {
+                // It puts a chest of its own in the place of this one.
+                helper.succeed();
+                return;
+            }
             Container chest = container(helper, spot(0), Blocks.CHEST);
             ((RandomizableContainer) chest).setLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
             ServerPlayer player = holding(helper, Items.COAL, 1);

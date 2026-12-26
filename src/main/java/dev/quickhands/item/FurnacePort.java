@@ -1,6 +1,8 @@
 package dev.quickhands.item;
 
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.FurnaceResultSlot;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +33,11 @@ public final class FurnacePort implements ItemPort {
         return goesToFuel(stack, forceInput) || Smelting.accepts(furnace, stack);
     }
 
+    @Override
+    public int most(ItemStack stack) {
+        return Slots.limit(furnace, stack);
+    }
+
     private boolean goesToFuel(ItemStack stack, boolean forceInput) {
         return !forceInput && Fuels.isFuel(furnace.getLevel(), stack);
     }
@@ -47,6 +54,24 @@ public final class FurnacePort implements ItemPort {
             slot.onTake(player, taken);
         } finally {
             receiver.accept(taken);
+        }
+    }
+
+    @Override
+    public List<Action> actions() {
+        return List.of(Action.values());
+    }
+
+    @Override
+    public void take(Action action, ServerPlayer player, ToIntFunction<ItemStack> room, Consumer<ItemStack> receiver) {
+        if (action != Action.TAKE_INPUT) {
+            takeOutputs(player, receiver);
+        }
+        if (action != Action.TAKE_OUTPUT) {
+            Slots.take(furnace, INPUT, room, receiver);
+        }
+        if (action == Action.TAKE_ALL) {
+            Slots.take(furnace, FUEL, room, receiver);
         }
     }
 }

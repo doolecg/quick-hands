@@ -48,6 +48,12 @@ class EvenSplitTest {
     }
 
     @Test
+    void sharesStopAtWhatATargetCanHold() {
+        assertArrayEquals(new int[] {64, 64}, EvenSplit.shares(320, new int[] {64, 64}));
+        assertArrayEquals(new int[] {64, 136}, EvenSplit.shares(200, new int[] {64, Integer.MAX_VALUE}));
+    }
+
+    @Test
     void whatOneCannotTakeIsSharedByTheRest() {
         assertArrayEquals(new int[] {1, 5, 4}, EvenSplit.distribute(10, List.of(room(1), room(64), room(64))));
     }

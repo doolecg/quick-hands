@@ -92,6 +92,15 @@ public final class ServerSweeps {
         }
     }
 
+    public static void act(ServerPlayer player, Payloads.Act message) {
+        if (request(player) != null) {
+            List<Touch> touches = message.blocks().stream().filter(touch -> Access.inReach(player, touch.pos())).toList();
+            answer(player, message.action().puts(), message.action().puts()
+                    ? Transfers.put(player, touches, message.action(), message.slot(), message.hotbarToo())
+                    : Transfers.take(player, touches, message.action()));
+        }
+    }
+
     public static void forget(UUID player) {
         PLAYERS.remove(player);
     }

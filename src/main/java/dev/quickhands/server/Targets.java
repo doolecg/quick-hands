@@ -5,6 +5,8 @@ import dev.quickhands.item.BrewingStandPort;
 import dev.quickhands.item.ContainerPort;
 import dev.quickhands.item.FurnacePort;
 import dev.quickhands.item.ItemPort;
+import dev.quickhands.item.Lootr;
+import dev.quickhands.item.LootrPort;
 import dev.quickhands.item.ModdedContainerPort;
 import dev.quickhands.server.Target.Kind;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
@@ -48,6 +51,11 @@ public final class Targets {
         if (blockEntity instanceof AbstractFurnaceBlockEntity furnace) {
             return new Target(key, Kind.FURNACE, new FurnacePort(furnace));
         }
+        if (Lootr.owns(blockEntity)) {
+            // Under something solid it could not be opened by hand either.
+            return state.getBlock() instanceof ChestBlock && ChestBlock.isChestBlockedAt(level, pos) ? null
+                    : new Target(key, Kind.LOOTR, new LootrPort(pos.immutable()));
+        }
         boolean vanilla = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(Identifier.DEFAULT_NAMESPACE);
         if (blockEntity instanceof BrewingStandBlockEntity stand) {
             return new Target(key, Kind.VANILLA_CONTAINER, new BrewingStandPort(stand));
@@ -72,7 +80,7 @@ public final class Targets {
         if (container == null) {
             return null;
         }
-        return new Target(key, kind, kind == Kind.VANILLA_CONTAINER ? new ContainerPort(container)
+        return new Target(key, kind, kind == Kind.VANILLA_CONTAINER ? new ContainerPort(container, blockEntity instanceof MenuProvider)
                 : new ModdedContainerPort(container, level, pos, player));
     }
 

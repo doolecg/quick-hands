@@ -26,6 +26,7 @@ public final class QuickHandsFabric implements ModInitializer {
         receive(Payloads.Release.TYPE, Payloads.Release.CODEC, ServerSweeps::release);
         receive(Payloads.Cancel.TYPE, Payloads.Cancel.CODEC, (player, message) -> ServerSweeps.cancel(player));
         receive(Payloads.Collect.TYPE, Payloads.Collect.CODEC, ServerSweeps::collect);
+        receive(Payloads.Act.TYPE, Payloads.Act.CODEC, ServerSweeps::act);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.Result.TYPE, Payloads.Result.CODEC);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ServerSweeps.forget(handler.getPlayer().getUUID()));
     }

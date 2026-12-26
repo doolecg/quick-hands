@@ -138,7 +138,7 @@ final class PortTests {
         tests.put("chest_tops_up_first", helper -> {
             var chest = container(helper, POS, Blocks.CHEST);
             chest.setItem(5, new ItemStack(Items.COAL, 60));
-            equal(helper, new ContainerPort(chest).insert(new ItemStack(Items.COAL, 10), 10, false), 10, "moved");
+            equal(helper, new ContainerPort(chest, true).insert(new ItemStack(Items.COAL, 10), 10, false), 10, "moved");
             slot(helper, chest, 5, Items.COAL, 64);
             slot(helper, chest, 0, Items.COAL, 6);
             helper.succeed();
@@ -149,7 +149,7 @@ final class PortTests {
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 chest.setItem(i, new ItemStack(Items.DIRT, 64));
             }
-            helper.assertTrue(outputs(new ContainerPort(chest), player).isEmpty(), "a chest gave something");
+            helper.assertTrue(outputs(new ContainerPort(chest, true), player).isEmpty(), "a chest gave something");
             for (int i = 0; i < chest.getContainerSize(); i++) {
                 slot(helper, chest, i, Items.DIRT, 64);
             }
@@ -157,8 +157,8 @@ final class PortTests {
         });
         tests.put("shulker_refuses_shulker", helper -> {
             var box = container(helper, POS, Blocks.SHULKER_BOX);
-            equal(helper, new ContainerPort(box).insert(new ItemStack(Items.SHULKER_BOX), 1, false), 0, "moved");
-            equal(helper, new ContainerPort(box).insert(new ItemStack(Items.DIRT), 1, false), 1, "dirt moved");
+            equal(helper, new ContainerPort(box, true).insert(new ItemStack(Items.SHULKER_BOX), 1, false), 0, "moved");
+            equal(helper, new ContainerPort(box, true).insert(new ItemStack(Items.DIRT), 1, false), 1, "dirt moved");
             helper.succeed();
         });
     }

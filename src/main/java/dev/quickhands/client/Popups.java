@@ -45,6 +45,8 @@ final class Popups {
         if (now > lastStart + PopTiming.LIFE_MS) {
             run = 0;
         }
+        // An older number on the same spot would make both unreadable.
+        popups.removeIf(popup -> popup.ticked && popup.at.equals(at));
         long start = Math.max(now, lastStart + PopTiming.startDelay(1));
         popups.add(new Popup(at, "+" + count, color, start, PopTiming.pitch(run++)));
         lastStart = start;

@@ -22,11 +22,12 @@ public final class QuickHandsNeoForge {
             QuickHands.LOGGER.info("Switched off in config/quickhands.json");
             return;
         }
-        modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
+        modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("2").optional()
                 .playToServer(Payloads.TouchBlocks.TYPE, Payloads.TouchBlocks.CODEC, handler(ServerSweeps::touch))
                 .playToServer(Payloads.Release.TYPE, Payloads.Release.CODEC, handler(ServerSweeps::release))
                 .playToServer(Payloads.Cancel.TYPE, Payloads.Cancel.CODEC, handler((player, message) -> ServerSweeps.cancel(player)))
                 .playToServer(Payloads.Collect.TYPE, Payloads.Collect.CODEC, handler(ServerSweeps::collect))
+                .playToServer(Payloads.Act.TYPE, Payloads.Act.CODEC, handler(ServerSweeps::act))
                 .playToClient(Payloads.Result.TYPE, Payloads.Result.CODEC));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> ServerSweeps.forget(event.getEntity().getUUID()));
     }

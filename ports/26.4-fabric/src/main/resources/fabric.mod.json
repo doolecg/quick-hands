@@ -9,12 +9,16 @@
   "environment": "*",
   "entrypoints": {
     "main": ["dev.quickhands.fabric.QuickHandsFabric"],
-    "client": ["dev.quickhands.fabric.QuickHandsFabricClient"]
+    "client": ["dev.quickhands.fabric.QuickHandsFabricClient"],
+    "modmenu": ["dev.quickhands.fabric.compat.ModMenuCompat"]
   },
   "mixins": ["quickhands.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.4",
     "fabric-api": "*",
     "minecraft": "${minecraft_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

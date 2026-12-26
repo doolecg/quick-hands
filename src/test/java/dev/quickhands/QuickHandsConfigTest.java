@@ -16,9 +16,12 @@ class QuickHandsConfigTest {
 
     private static void assertDefaults(QuickHandsConfig config) {
         assertTrue(config.enabled());
+        assertTrue(config.leaveAfterDrag());
         assertTrue(config.sound());
         assertTrue(config.numbers());
         assertTrue(config.outlines());
+        assertTrue(config.buttons());
+        assertTrue(config.keyHints());
     }
 
     @Test
@@ -26,7 +29,7 @@ class QuickHandsConfigTest {
         Path file = folder.resolve("config/quickhands.json");
         assertDefaults(QuickHandsConfig.load(file));
         String text = Files.readString(file);
-        for (String option : new String[] {"enabled", "sound", "numbers", "outlines"}) {
+        for (String option : new String[] {"enabled", "leaveAfterDrag", "sound", "numbers", "outlines", "buttons", "keyHints"}) {
             assertTrue(text.contains("\"" + option + "\": true"), option);
         }
     }
@@ -46,6 +49,29 @@ class QuickHandsConfigTest {
         Path file = Files.writeString(folder.resolve("b.json"), "{\"sound\": fal");
         assertDefaults(QuickHandsConfig.load(file));
         assertEquals("{\"sound\": fal", Files.readString(file));
+    }
+
+    @Test
+    void savedSettingsAreReadBack() {
+        Path file = folder.resolve("e.json");
+        QuickHandsConfig config = QuickHandsConfig.load(file);
+        config.setLeaveAfterDrag(false);
+        config.setNumbers(false);
+        config.save();
+        QuickHandsConfig again = QuickHandsConfig.load(file);
+        assertFalse(again.leaveAfterDrag());
+        assertFalse(again.numbers());
+        assertTrue(again.sound());
+    }
+
+    @Test
+    void savingKeepsABrokenFileUnderAnotherName() throws IOException {
+        Path file = Files.writeString(folder.resolve("f.json"), "{\"sound\": fal");
+        QuickHandsConfig config = QuickHandsConfig.load(file);
+        config.setSound(false);
+        config.save();
+        assertEquals("{\"sound\": fal", Files.readString(folder.resolve("f.json.broken")));
+        assertFalse(QuickHandsConfig.load(file).sound());
     }
 
     @Test

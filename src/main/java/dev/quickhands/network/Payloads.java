@@ -1,6 +1,7 @@
 package dev.quickhands.network;
 
 import dev.quickhands.QuickHands;
+import dev.quickhands.item.Action;
 import dev.quickhands.logic.Sweep;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
@@ -31,7 +32,7 @@ public final class Payloads {
         }
     }
 
-    /** To the server: the left button was let go, so share the stack in this hotbar slot. */
+    /** To the server: the left button was let go, so share the item in this hotbar slot. */
     public record Release(int slot, boolean forceInput) implements CustomPacketPayload {
         public static final Type<Release> TYPE = Payloads.type("release");
         public static final StreamCodec<ByteBuf, Release> CODEC = StreamCodec.composite(
@@ -63,6 +64,27 @@ public final class Payloads {
 
         @Override
         public Type<Collect> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * To the server: a button beside a block was pressed, and maybe dragged over other blocks.
+     *
+     * @param slot the hotbar slot of the item in the hand
+     * @param hotbarToo empties the hotbar into a chest as well
+     */
+    public record Act(Action action, List<Touch> blocks, int slot, boolean hotbarToo) implements CustomPacketPayload {
+        public static final Type<Act> TYPE = Payloads.type("act");
+        public static final StreamCodec<ByteBuf, Act> CODEC = StreamCodec.composite(
+                Action.CODEC, Act::action,
+                TOUCHES, Act::blocks,
+                ByteBufCodecs.VAR_INT, Act::slot,
+                ByteBufCodecs.BOOL, Act::hotbarToo,
+                Act::new);
+
+        @Override
+        public Type<Act> type() {
             return TYPE;
         }
     }

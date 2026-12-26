@@ -2,6 +2,7 @@ package dev.quickhands.logic;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /** Shares a number of items evenly. What does not divide goes one each to the first targets. */
 public final class EvenSplit {
@@ -23,6 +24,16 @@ public final class EvenSplit {
             }
         }
         return shares;
+    }
+
+    /** The shares when each target holds no more than its {@code most}. What one has no room for goes to the others. */
+    public static int[] shares(int count, int[] most) {
+        int[] room = most.clone();
+        return distribute(count, IntStream.range(0, room.length).mapToObj(i -> (Sink) amount -> {
+            int moved = Math.min(amount, room[i]);
+            room[i] -= moved;
+            return moved;
+        }).toList());
     }
 
     /** Puts {@code count} items into the sinks and returns how many each took. What fits nowhere is not counted. */

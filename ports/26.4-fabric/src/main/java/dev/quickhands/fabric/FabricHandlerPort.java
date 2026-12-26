@@ -1,5 +1,6 @@
 package dev.quickhands.fabric;
 
+import dev.quickhands.item.Action;
 import dev.quickhands.item.Fuels;
 import dev.quickhands.item.ItemPort;
 import dev.quickhands.item.MenuSlots;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -187,6 +189,32 @@ final class FabricHandlerPort implements ItemPort {
                 }
             }
             menu.takeByHand(receiver, this::shown);
+        }
+    }
+
+    @Override
+    public boolean isStorage() {
+        return MenuSlots.isStorage(player, level, pos, size());
+    }
+
+    @Override
+    public void take(Action action, ServerPlayer player, ToIntFunction<ItemStack> room, Consumer<ItemStack> receiver) {
+        if (action != Action.TAKE_ALL || !isStorage()) {
+            takeOutputs(player, receiver);
+            return;
+        }
+        for (Storage<ItemVariant> storage : storages) {
+            // Listed first, because a storage may not be changed while its views are being read.
+            Set<ItemVariant> variants = new LinkedHashSet<>();
+            storage.nonEmptyViews().forEach(view -> variants.add(view.getResource()));
+            boolean took = false;
+            for (ItemVariant variant : variants) {
+                int amount = room.applyAsInt(variant.toStack(1));
+                took |= amount > 0 && take(storage, variant, amount, receiver);
+            }
+            if (took) {
+                return;
+            }
         }
     }
 

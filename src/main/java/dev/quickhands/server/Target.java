@@ -12,6 +12,7 @@ public record Target(BlockPos key, Kind kind, ItemPort port) {
     public enum Kind {
         FURNACE,
         VANILLA_CONTAINER,
+        LOOTR,
         HANDLER,
         MODDED_CONTAINER
     }

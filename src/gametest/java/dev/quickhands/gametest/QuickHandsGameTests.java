@@ -26,6 +26,7 @@ public final class QuickHandsGameTests {
         PortTests.addTo(TESTS);
         MachineTests.addTo(TESTS);
         TransferTests.addTo(TESTS);
+        ButtonTests.addTo(TESTS);
     }
 
     private QuickHandsGameTests() {

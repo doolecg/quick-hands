@@ -19,7 +19,7 @@ public final class QuickHandsFabricClient implements ClientModInitializer {
         mouseMode.setLink(new MouseMode.Link() {
             @Override
             public boolean serverHasMod() {
-                return ClientPlayNetworking.canSend(Payloads.Release.TYPE);
+                return ClientPlayNetworking.canSend(Payloads.Act.TYPE);
             }
 
             @Override
@@ -27,7 +27,7 @@ public final class QuickHandsFabricClient implements ClientModInitializer {
                 ClientPlayNetworking.send(payload);
             }
         });
-        KeyMappingHelper.registerKeyMapping(Keys.create(KeyMapping.Category::register));
+        Keys.create(KeyMapping.Category::register).forEach(KeyMappingHelper::registerKeyMapping);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Result.TYPE, (message, context) -> mouseMode.onResult(message));
         ClientTickEvents.END_CLIENT_TICK.register(mouseMode::tick);
         HudElementRegistry.addLast(QuickHands.id("overlay"), graphics -> mouseMode.draw(graphics));
