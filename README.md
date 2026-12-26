@@ -121,9 +121,15 @@ You can also edit `config/quickhands.json` and restart the game. A file the mod 
 
 ## Versions
 
-| Minecraft | Fabric | NeoForge | Java |
-| --- | --- | --- | --- |
-| 26.4.1 | Yes | Yes | 25 |
+| Minecraft | Fabric | NeoForge | Java | Branch |
+| --- | --- | --- | --- | --- |
+| 26.4.1 | Yes | Yes | 25 | [`main`](https://github.com/doolecg/quick-hands/tree/main) |
+| 26.3 | Yes | Yes | 25 | [`port/26.3`](https://github.com/doolecg/quick-hands/tree/port/26.3) |
+| 26.2 | Yes | Yes | 25 | [`port/26.2`](https://github.com/doolecg/quick-hands/tree/port/26.2) |
+| 26.1.2 | Yes | Yes | 25 | [`port/26.1.2`](https://github.com/doolecg/quick-hands/tree/port/26.1.2) |
+| 1.21.1 | Yes | Yes | 21 | [`port/1.21.1`](https://github.com/doolecg/quick-hands/tree/port/1.21.1) |
+
+Every version has the same features. This branch is for 26.4.1.
 
 Fabric needs loader 0.18.4 or newer and Fabric API.
 
