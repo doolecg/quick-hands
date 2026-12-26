@@ -18,9 +18,9 @@ public final class Keys {
     /** Each loader registers the category its own way. */
     public static List<KeyMapping> create(Function<Identifier, KeyMapping.Category> register) {
         KeyMapping.Category category = register.apply(QuickHands.id("main"));
-        toggle = new KeyMapping("key.quickhands.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, category, 0);
-        takeAll = new KeyMapping("key.quickhands.take_all", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, category, 1);
-        putAll = new KeyMapping("key.quickhands.put_all", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category, 2);
+        toggle = new KeyMapping("key.quickhands.toggle", InputConstants.Type.KEYSYM, InputConstants.KEY_V, category, 0);
+        takeAll = new KeyMapping("key.quickhands.take_all", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category, 1);
+        putAll = new KeyMapping("key.quickhands.put_all", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category, 2);
         return List.of(toggle, takeAll, putAll);
     }
 

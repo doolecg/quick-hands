@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -37,6 +38,11 @@ final class NeoForgePlatform implements Platform {
     public boolean allowsUse(ServerPlayer player, BlockHitResult hit) {
         var event = CommonHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, hit.getBlockPos(), hit);
         return !event.isCanceled() && !event.getUseBlock().isFalse();
+    }
+
+    @Override
+    public boolean isFuel(Level level, ItemStack stack) {
+        return stack.getBurnTime(null, level.fuelValues()) > 0;
     }
 
     @Override

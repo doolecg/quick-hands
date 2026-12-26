@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Queue;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -381,7 +382,7 @@ public final class NeoForgeClientDrive {
 
     private static void moveTo(double x, double y) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.mouseHandler.onMove(minecraft.getWindow().handle(), x, y, 0, 0);
+        mouse("onMove", new Class<?>[] {long.class, double.class, double.class}, minecraft.getWindow().handle(), x, y);
         pointer = new CursorPath.Point(x, y);
     }
 
@@ -404,7 +405,19 @@ public final class NeoForgeClientDrive {
 
     private static void button(int button, boolean pressed) {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(button, 0), pressed ? 1 : 0);
+        mouse("onButton", new Class<?>[] {long.class, MouseButtonInfo.class, int.class},
+                minecraft.getWindow().handle(), new MouseButtonInfo(button, 0), pressed ? 1 : 0);
+    }
+
+    /** What the window calls. These methods are private in this version of the game. */
+    private static void mouse(String name, Class<?>[] types, Object... values) {
+        try {
+            var method = MouseHandler.class.getDeclaredMethod(name, types);
+            method.setAccessible(true);
+            method.invoke(Minecraft.getInstance().mouseHandler, values);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void picture(String name) {

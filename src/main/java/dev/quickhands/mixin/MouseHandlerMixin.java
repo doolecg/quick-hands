@@ -27,7 +27,7 @@ public abstract class MouseHandlerMixin {
     }
 
     @Inject(method = "onMove", at = @At("RETURN"))
-    private void quickhands$onMove(long handle, double x, double y, double relativeX, double relativeY, CallbackInfo ci) {
+    private void quickhands$onMove(long handle, double x, double y, CallbackInfo ci) {
         MouseMode.get().onMove();
     }
 }

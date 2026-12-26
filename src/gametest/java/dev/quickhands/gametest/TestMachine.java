@@ -1,7 +1,7 @@
 package dev.quickhands.gametest;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -77,10 +77,16 @@ public interface TestMachine {
             }
             return switch (slot) {
                 case 0 -> this == COOKER ? stack.is(Items.BEEF) || stack.is(Items.COAL) : stack.is(Items.RAW_IRON) || stack.is(Items.OAK_LOG);
-                case 1 -> stack.has(DataComponents.COOKING_FUEL);
+                case 1 -> burns(stack);
                 case 2 -> false;
                 default -> true;
             };
+        }
+
+        /** The fuels the tests use. There is no level here to ask for the full list. */
+        private static boolean burns(ItemStack stack) {
+            return stack.is(ItemTags.COALS) || stack.is(ItemTags.LOGS_THAT_BURN) || stack.is(ItemTags.PLANKS)
+                    || stack.is(Items.COAL_BLOCK) || stack.is(Items.BLAZE_ROD) || stack.is(Items.LAVA_BUCKET);
         }
     }
 

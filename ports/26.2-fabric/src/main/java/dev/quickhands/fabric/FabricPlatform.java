@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
@@ -37,6 +38,11 @@ final class FabricPlatform implements Platform {
     public boolean allowsUse(ServerPlayer player, BlockHitResult hit) {
         return UseBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, hit)
                 == InteractionResult.PASS;
+    }
+
+    @Override
+    public boolean isFuel(Level level, ItemStack stack) {
+        return level.fuelValues().isFuel(stack);
     }
 
     @Override

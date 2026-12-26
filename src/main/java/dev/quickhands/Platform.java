@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
@@ -26,6 +27,9 @@ public interface Platform {
 
     /** Posts the loader's right-click event. False when another mod refused or claimed the click. */
     boolean allowsUse(ServerPlayer player, BlockHitResult hit);
+
+    /** Whether a furnace burns the item, with what other mods added through the loader. */
+    boolean isFuel(Level level, ItemStack stack);
 
     void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 }

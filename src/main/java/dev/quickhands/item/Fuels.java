@@ -1,7 +1,7 @@
 package dev.quickhands.item;
 
+import dev.quickhands.QuickHands;
 import java.util.List;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -19,6 +19,6 @@ public final class Fuels {
     }
 
     public static boolean isFuel(Level level, ItemStack stack) {
-        return stack.has(DataComponents.COOKING_FUEL);
+        return QuickHands.platform().isFuel(level, stack);
     }
 }
