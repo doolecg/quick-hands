@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "quickhands_test",
+  "version": "1",
+  "name": "Quick Hands tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.quickhands.fabric.gametest.FabricTestSetup"],
+    "fabric-gametest": [
+      "dev.quickhands.fabric.gametest.FabricGameTests",
+      "dev.quickhands.fabric.gametest.FabricOnlyGameTests"
+    ],
+    "fabric-client-gametest": [
+      "dev.quickhands.fabric.gametest.MouseModeClientTest",
+      "dev.quickhands.fabric.gametest.DedicatedServerClientTest"
+    ]
+  }
+}

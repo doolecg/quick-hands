@@ -1,0 +1,104 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+group = 'dev.quickhands'
+version = "${mod_version}+${minecraft_version}"
+
+base {
+    archivesName = 'quickhands'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    // The in-game tests. They are never part of the released jar.
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = neoforge_version
+
+    addModdingDependenciesTo(sourceSets.test)
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    mods {
+        quickhands { sourceSet sourceSets.main }
+        quickhands_test { sourceSet sourceSets.gametest }
+    }
+
+    runs {
+        client {
+            client()
+            programArguments.addAll '--width', '1920', '--height', '1080'
+            // Goes straight into a world: ./gradlew runClient -Pworld="Quick Hands test"
+            if (project.hasProperty('world')) {
+                programArguments.addAll '--quickPlaySingleplayer', project.property('world').toString()
+            }
+            loadedMods = [mods.quickhands]
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            loadedMods = [mods.quickhands]
+        }
+        // Plays the mod in a real client on its own. Needs a world in run/drive/saves/drive.
+        clientDrive {
+            client()
+            gameDirectory = file('run/drive')
+            sourceSet = sourceSets.gametest
+            systemProperty 'quickhands.drive', 'true'
+            programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'drive'
+            loadedMods = [mods.quickhands, mods.quickhands_test]
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'quickhands_test'
+            sourceSet = sourceSets.gametest
+            loadedMods = [mods.quickhands, mods.quickhands_test]
+        }
+    }
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def values = [version: mod_version, minecraft_version: minecraft_version]
+    inputs.properties values
+    filesMatching('META-INF/neoforge.mods.toml') { expand values }
+}
+
+jar {
+    archiveClassifier = 'neoforge'
+    from('LICENSE') { rename { 'LICENSE_quickhands.txt' } }
+}
+
+test {
+    useJUnitPlatform()
+    // Minecraft's logging configuration writes a logs folder wherever the tests run.
+    workingDir = temporaryDir
+}
+
+// Without this the server console ignores what is typed, "stop" included.
+tasks.matching { it.name == 'runServer' }.configureEach {
+    standardInput = System.in
+}

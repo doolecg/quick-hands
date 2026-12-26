@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="quickhands"
+version="${version}"
+displayName="Quick Hands"
+authors="doolecg"
+description='''Drag a stack across furnaces and chests to share it out. Drag back to collect.'''
+
+[[mixins]]
+config="quickhands.mixins.json"
+
+[[dependencies.quickhands]]
+    modId="minecraft"
+    type="required"
+    versionRange="[${minecraft_version}]"
+    ordering="NONE"
+    side="BOTH"

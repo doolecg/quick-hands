@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "quickhands",
+  "version": "${version}",
+  "name": "Quick Hands",
+  "description": "Drag a stack across furnaces and chests to share it out. Drag back to collect.",
+  "authors": ["doolecg"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.quickhands.fabric.QuickHandsFabric"],
+    "client": ["dev.quickhands.fabric.QuickHandsFabricClient"]
+  },
+  "mixins": ["quickhands.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}

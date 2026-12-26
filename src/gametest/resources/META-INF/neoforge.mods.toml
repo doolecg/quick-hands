@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="quickhands_test"
+version="1"
+displayName="Quick Hands tests"

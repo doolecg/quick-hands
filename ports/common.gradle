@@ -1,0 +1,63 @@
+// Shared by every port. The code is the root project's. A file in ports/shared/<shared_code> takes the place of the
+// root file with the same path, for Minecraft versions where that code has to differ.
+
+def rootProperties = new Properties()
+file('../../gradle.properties').withInputStream { rootProperties.load(it) }
+def modVersion = rootProperties.mod_version
+
+group = 'dev.quickhands'
+version = "${modVersion}+${minecraft_version}"
+base.archivesName = 'quickhands'
+
+def rootJava = file('../../src/main/java')
+def sharedJava = file("../shared/${shared_code}")
+def neoForgeOnly = new File(rootJava, 'dev/quickhands/neoforge').toPath()
+def replaced = [] as Set
+if (sharedJava.exists()) {
+    fileTree(sharedJava).visit { if (!it.directory) replaced << new File(rootJava, it.path) }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs rootJava, sharedJava
+            exclude { replaced.contains(it.file) || (loader != 'neoforge' && it.file.toPath().startsWith(neoForgeOnly)) }
+        }
+        resources {
+            srcDir '../../src/main/resources'
+            exclude { it.file == file('../../src/main/resources/META-INF/neoforge.mods.toml') }
+        }
+    }
+    test.java.srcDir '../../src/test/java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def values = [version: modVersion, minecraft_version: minecraft_version]
+    inputs.properties values
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml']) { expand values }
+}
+
+jar {
+    archiveClassifier = loader
+    from('../../LICENSE') { rename { 'LICENSE_quickhands.txt' } }
+}
+
+test {
+    useJUnitPlatform()
+    // Minecraft's logging configuration writes a logs folder wherever the tests run.
+    workingDir = temporaryDir
+}
