@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
@@ -56,7 +56,7 @@ public final class Targets {
             return state.getBlock() instanceof ChestBlock && ChestBlock.isChestBlockedAt(level, pos) ? null
                     : new Target(key, Kind.LOOTR, new LootrPort(pos.immutable()));
         }
-        boolean vanilla = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(Identifier.DEFAULT_NAMESPACE);
+        boolean vanilla = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE);
         if (blockEntity instanceof BrewingStandBlockEntity stand) {
             return new Target(key, Kind.VANILLA_CONTAINER, new BrewingStandPort(stand));
         }

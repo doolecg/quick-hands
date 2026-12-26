@@ -19,12 +19,12 @@ final class Access {
     }
 
     static boolean inReach(ServerPlayer player, BlockPos pos) {
-        return player.level().isLoaded(pos) && player.isWithinBlockInteractionRange(pos, REACH_SLACK);
+        return player.level().isLoaded(pos) && player.canInteractWithBlock(pos, REACH_SLACK);
     }
 
     /** Everything except distance. Posts a right-click, so other mods can refuse, as a claim mod does. */
     static boolean mayUse(ServerPlayer player, BlockPos pos, Direction face) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (!player.isAlive() || player.isSpectator() || !level.isLoaded(pos) || !player.mayInteract(level, pos)
                 || !unlocked(player, pos) || !unlocked(player, Targets.otherHalf(level.getBlockState(pos), pos))) {
             return false;

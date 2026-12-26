@@ -1,13 +1,12 @@
 package dev.quickhands.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.quickhands.QuickHands;
 import java.util.List;
-import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.Identifier;
 
 public final class Keys {
+    private static final String CATEGORY = "key.category.quickhands.main";
+
     private static KeyMapping toggle;
     private static KeyMapping takeAll;
     private static KeyMapping putAll;
@@ -15,12 +14,10 @@ public final class Keys {
     private Keys() {
     }
 
-    /** Each loader registers the category its own way. */
-    public static List<KeyMapping> create(Function<Identifier, KeyMapping.Category> register) {
-        KeyMapping.Category category = register.apply(QuickHands.id("main"));
-        toggle = new KeyMapping("key.quickhands.toggle", InputConstants.Type.KEYSYM, InputConstants.KEY_V, category, 0);
-        takeAll = new KeyMapping("key.quickhands.take_all", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category, 1);
-        putAll = new KeyMapping("key.quickhands.put_all", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category, 2);
+    public static List<KeyMapping> create() {
+        toggle = new KeyMapping("key.quickhands.toggle", InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORY);
+        takeAll = new KeyMapping("key.quickhands.take_all", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY);
+        putAll = new KeyMapping("key.quickhands.put_all", InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORY);
         return List.of(toggle, takeAll, putAll);
     }
 

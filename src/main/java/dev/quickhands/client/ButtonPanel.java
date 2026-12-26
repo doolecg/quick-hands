@@ -5,7 +5,7 @@ import dev.quickhands.logic.CursorPath;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -117,10 +117,10 @@ final class ButtonPanel {
         return buttons.stream().filter(button -> button.contains(atX / scale, atY / scale)).map(Button::action).findFirst().orElse(null);
     }
 
-    void draw(GuiGraphicsExtractor graphics, Font font, double cursorX, double cursorY) {
+    void draw(GuiGraphics graphics, Font font, double cursorX, double cursorY) {
         var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.scale(scale, scale);
+        pose.pushPose();
+        pose.scale(scale, scale, 1);
         graphics.fill(x, y, x + width, y + height, BACKGROUND);
         for (Button button : buttons) {
             boolean lit = button.contains(cursorX / scale, cursorY / scale);
@@ -128,9 +128,9 @@ final class ButtonPanel {
             int bottom = button.y() + BUTTON_HEIGHT;
             graphics.fill(button.x(), button.y(), right, bottom, lit ? BUTTON_LIT : BUTTON);
             graphics.fill(button.x(), button.y(), button.x() + ACCENT_WIDTH, bottom, button.action().puts() ? Overlay.IN : Overlay.OUT);
-            graphics.text(font, button.label(), button.x() + ACCENT_WIDTH + TEXT_MARGIN, button.y() + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
+            graphics.drawString(font, button.label(), button.x() + ACCENT_WIDTH + TEXT_MARGIN, button.y() + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1,
                     lit ? TEXT_LIT : TEXT, false);
         }
-        pose.popMatrix();
+        pose.popPose();
     }
 }

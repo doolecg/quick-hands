@@ -21,8 +21,8 @@ public final class CursorRay {
         Camera camera = minecraft.gameRenderer.getMainCamera();
         float x = (float) (2 * windowX / window.getScreenWidth() - 1);
         float y = (float) (1 - 2 * windowY / window.getScreenHeight());
-        Vec3 direction = camera.getNearPlane(camera.getFov()).getPointOnPlane(x, y).normalize();
-        Vec3 from = camera.position();
+        Vec3 direction = WorldView.direction(x, y);
+        Vec3 from = camera.getPosition();
         // In third person the camera stands behind the player, so the player's distance is added.
         double range = RANGE + from.distanceTo(minecraft.player.getEyePosition());
         BlockHitResult hit = minecraft.level.clip(new ClipContext(from, from.add(direction.scale(range)),

@@ -22,7 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.RandomizableContainer;
@@ -46,7 +46,7 @@ final class ButtonTests {
     private static final int BACKPACK = 9;
     private static final int HOTBAR = 4;
 
-    private static final Identifier LOOTR_CHEST = Identifier.fromNamespaceAndPath("lootr", "chest");
+    private static final ResourceLocation LOOTR_CHEST = ResourceLocation.fromNamespaceAndPath("lootr", "lootr_chest");
 
     private ButtonTests() {
     }
@@ -58,7 +58,7 @@ final class ButtonTests {
     private static void press(GameTestHelper helper, ServerPlayer player, Action action, boolean hotbarToo, BlockPos... spots) {
         ServerSweeps.act(player, new Payloads.Act(action,
                 Arrays.stream(spots).map(spot -> new Touch(helper.absolutePos(spot), Direction.NORTH)).toList(),
-                player.getInventory().getSelectedSlot(), hotbarToo));
+                player.getInventory().selected, hotbarToo));
     }
 
     private static void press(GameTestHelper helper, ServerPlayer player, Action action, BlockPos... spots) {
@@ -145,7 +145,7 @@ final class ButtonTests {
             Container furnace = furnace(helper, FIRST);
             ServerPlayer player = survivor(helper);
             carry(player, BACKPACK, Items.RAW_IRON, 11);
-            carry(player, player.getInventory().getSelectedSlot(), Items.OAK_LOG, 3);
+            carry(player, player.getInventory().selected, Items.OAK_LOG, 3);
             press(helper, player, Action.PUT_INPUT, FIRST);
             slot(helper, furnace, INPUT, Items.OAK_LOG, 3);
             empty(helper, furnace, FUEL);
@@ -171,7 +171,7 @@ final class ButtonTests {
             carry(player, BACKPACK + 2, Items.RAW_IRON, 5);
             press(helper, player, Action.PUT_FUEL, FIRST);
             helper.assertTrue(furnace.isEmpty(), "wood and ore should stay with the player");
-            carry(player, player.getInventory().getSelectedSlot(), Items.OAK_PLANKS, 6);
+            carry(player, player.getInventory().selected, Items.OAK_PLANKS, 6);
             press(helper, player, Action.PUT_FUEL, FIRST);
             slot(helper, furnace, FUEL, Items.OAK_PLANKS, 26);
             empty(helper, furnace, INPUT);
@@ -216,7 +216,7 @@ final class ButtonTests {
         tests.put("put_all_keeps_the_hotbar", helper -> {
             Container chest = container(helper, FIRST, Blocks.BARREL);
             ServerPlayer player = survivor(helper);
-            carry(player, player.getInventory().getSelectedSlot(), Items.COBBLESTONE, 12);
+            carry(player, player.getInventory().selected, Items.COBBLESTONE, 12);
             carry(player, HOTBAR, Items.TORCH, 20);
             carry(player, BACKPACK, Items.COBBLESTONE, 64);
             carry(player, BACKPACK + 5, Items.IRON_SWORD, 1);
@@ -232,7 +232,7 @@ final class ButtonTests {
         tests.put("put_all_keeps_the_tool_in_the_hand", helper -> {
             Container chest = container(helper, FIRST, Blocks.BARREL);
             ServerPlayer player = survivor(helper);
-            carry(player, player.getInventory().getSelectedSlot(), Items.IRON_PICKAXE, 1);
+            carry(player, player.getInventory().selected, Items.IRON_PICKAXE, 1);
             press(helper, player, Action.PUT_ALL, FIRST);
             helper.assertTrue(chest.isEmpty(), "the pickaxe should stay in the hand");
             done(helper, player);
@@ -298,7 +298,7 @@ final class ButtonTests {
         tests.put("put_all_into_a_machine_uses_the_hand", helper -> {
             TestMachine machine = MachineTests.machine(helper, FIRST, Layout.OPEN_HANDLER);
             ServerPlayer player = survivor(helper);
-            carry(player, player.getInventory().getSelectedSlot(), Items.RAW_IRON, 4);
+            carry(player, player.getInventory().selected, Items.RAW_IRON, 4);
             carry(player, BACKPACK, Items.NETHER_STAR, 1);
             press(helper, player, Action.PUT_ALL, FIRST);
             equal(helper, machine.get(0).getCount(), 4, "ore in the machine");
@@ -311,7 +311,7 @@ final class ButtonTests {
                 helper.succeed();
                 return;
             }
-            Block block = BuiltInRegistries.BLOCK.getValue(LOOTR_CHEST);
+            Block block = BuiltInRegistries.BLOCK.get(LOOTR_CHEST);
             Container chest = container(helper, FIRST, block);
             ((RandomizableContainer) chest).setLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
             ServerPlayer first = survivor(helper);
@@ -325,10 +325,10 @@ final class ButtonTests {
             press(helper, second, Action.TAKE_ALL, FIRST);
             helper.assertTrue(carried(second) > 0, "the second player should have loot too");
             // Nothing goes in, neither by a button nor by a drag.
-            carry(first, first.getInventory().getSelectedSlot(), Items.BEDROCK, 5);
+            carry(first, first.getInventory().selected, Items.BEDROCK, 5);
             press(helper, first, Action.PUT_ALL, FIRST);
             ServerSweeps.touch(first, new Payloads.TouchBlocks(List.of(new Touch(helper.absolutePos(FIRST), Direction.NORTH))));
-            ServerSweeps.release(first, new Payloads.Release(first.getInventory().getSelectedSlot(), false));
+            ServerSweeps.release(first, new Payloads.Release(first.getInventory().selected, false));
             carries(helper, first, Items.BEDROCK, 5);
             QuickHands.LOGGER.info("Lootr gave {} and {} items", firstLoot, carried(second));
             helper.getLevel().getServer().getPlayerList().remove(second);
@@ -337,6 +337,6 @@ final class ButtonTests {
     }
 
     private static int carried(ServerPlayer player) {
-        return player.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum();
+        return player.getInventory().items.stream().mapToInt(ItemStack::getCount).sum();
     }
 }

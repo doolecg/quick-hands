@@ -17,10 +17,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.item.Item;
@@ -118,8 +116,8 @@ final class PortTests {
             furnace.setItem(0, new ItemStack(Items.RAW_IRON, 3));
             furnace.setItem(1, new ItemStack(Items.COAL, 2));
             furnace.setItem(2, new ItemStack(Items.IRON_INGOT, 8));
-            var recipe = helper.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE,
-                    Identifier.withDefaultNamespace("iron_ingot_from_smelting_raw_iron"))).orElseThrow();
+            var recipe = helper.getLevel().getRecipeManager()
+                    .byKey(ResourceLocation.withDefaultNamespace("iron_ingot_from_smelting_raw_iron")).orElseThrow();
             // 8 at 0.7 experience each is at least 5 points, so an orb always appears.
             for (int i = 0; i < 8; i++) {
                 furnace.setRecipeUsed(recipe);

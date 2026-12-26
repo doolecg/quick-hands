@@ -18,17 +18,16 @@ import java.util.stream.Stream;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.jspecify.annotations.Nullable;
 
@@ -242,7 +241,7 @@ public final class MouseMode {
         }
         spots.forEach(spot -> faces.put(spot.pos(), spot.face()));
         outbox.add(new Payloads.Act(key.action(), spots.stream().map(spot -> new Touch(spot.pos(), spot.face())).toList(),
-                minecraft.player.getInventory().getSelectedSlot(), minecraft.player.isShiftKeyDown()));
+                minecraft.player.getInventory().selected, minecraft.player.isShiftKeyDown()));
     }
 
     /** What the crosshair went over since the last tick, looked up only while one of the keys is held. */
@@ -269,7 +268,7 @@ public final class MouseMode {
                 pressPanel(minecraft);
             } else if (!pressed && drag == Drag.ACT) {
                 followCursor(minecraft);
-                outbox.add(new Payloads.Act(action, List.copyOf(pending), minecraft.player.getInventory().getSelectedSlot(),
+                outbox.add(new Payloads.Act(action, List.copyOf(pending), minecraft.player.getInventory().selected,
                         minecraft.player.isShiftKeyDown()));
                 // Mouse mode stays on, because one button is often followed by another.
                 endSweep();
@@ -281,7 +280,7 @@ public final class MouseMode {
                 if (sweep.targets().isEmpty()) {
                     cancelSweep();
                 } else {
-                    outbox.add(new Payloads.Release(minecraft.player.getInventory().getSelectedSlot(), minecraft.player.isShiftKeyDown()));
+                    outbox.add(new Payloads.Release(minecraft.player.getInventory().selected, minecraft.player.isShiftKeyDown()));
                     finishSweep();
                 }
             }
@@ -413,23 +412,22 @@ public final class MouseMode {
         }
     }
 
-    /** The game only gives the cursor in GUI units, which are too coarse for following it. */
     private static double windowX(Minecraft minecraft) {
-        Window window = minecraft.getWindow();
-        return minecraft.mouseHandler.getScaledXPos(window) * window.getScreenWidth() / window.getGuiScaledWidth();
+        return minecraft.mouseHandler.xpos();
     }
 
     private static double windowY(Minecraft minecraft) {
-        Window window = minecraft.getWindow();
-        return minecraft.mouseHandler.getScaledYPos(window) * window.getScreenHeight() / window.getGuiScaledHeight();
+        return minecraft.mouseHandler.ypos();
     }
 
     private static double guiX(Minecraft minecraft) {
-        return minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+        Window window = minecraft.getWindow();
+        return windowX(minecraft) * window.getGuiScaledWidth() / window.getScreenWidth();
     }
 
     private static double guiY(Minecraft minecraft) {
-        return minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+        Window window = minecraft.getWindow();
+        return windowY(minecraft) * window.getGuiScaledHeight() / window.getScreenHeight();
     }
 
     /** Shows the buttons of a block once the cursor rests on it, and hides them once it has gone elsewhere. */
@@ -447,7 +445,7 @@ public final class MouseMode {
         if (panel != null) {
             boolean stays = QuickHands.config().buttons() && drag == Drag.NONE
                     && (panel.isNear(x, y) || hovered != null && hovered.target().key().equals(panel.spot().target().key()))
-                    && minecraft.player.isWithinBlockInteractionRange(panel.spot().pos(), 0)
+                    && minecraft.player.canInteractWithBlock(panel.spot().pos(), 0)
                     && Spot.at(minecraft.level, panel.spot().pos(), panel.spot().face()) != null;
             if (!stays) {
                 panel = null;
@@ -487,7 +485,7 @@ public final class MouseMode {
         if (hovered == null) {
             return;
         }
-        hoveredInReach = minecraft.player.isWithinBlockInteractionRange(hovered.pos(), 0);
+        hoveredInReach = minecraft.player.canInteractWithBlock(hovered.pos(), 0);
         if (drag != Drag.NONE && hoveredInReach && isUseful(hovered)) {
             add(hovered);
         }
@@ -516,7 +514,7 @@ public final class MouseMode {
                         && minecraft.level.getBlockState(spot.pos()).is(spot.block())
                         && Spot.at(minecraft.level, spot.pos(), spot.face()) != null
                         && (drag != Drag.INSERT || takesHeldItem(minecraft, spot))
-                        && (drag != Drag.ACT || minecraft.player.isWithinBlockInteractionRange(spot.pos(), 0)))
+                        && (drag != Drag.ACT || minecraft.player.canInteractWithBlock(spot.pos(), 0)))
                 .toList();
     }
 
@@ -540,7 +538,7 @@ public final class MouseMode {
     }
 
     /** Once a frame, over the HUD. */
-    public void draw(GuiGraphicsExtractor graphics) {
+    public void draw(GuiGraphics graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null) {
             return;
@@ -553,10 +551,12 @@ public final class MouseMode {
             return;
         }
         Camera camera = minecraft.gameRenderer.getMainCamera();
-        ScreenProjector projector = new ScreenProjector(camera.getViewRotationProjectionMatrix(new Matrix4f()),
-                camera.position(), graphics.guiWidth(), graphics.guiHeight());
+        ScreenProjector projector = new ScreenProjector(WorldView.viewProjection(),
+                camera.getPosition(), graphics.guiWidth(), graphics.guiHeight());
         if (active) {
-            drawSweep(minecraft, graphics, camera, projector);
+            // All lines at once. Drawn one by one, a long wall takes hundreds of draw calls.
+            graphics.drawManaged(() -> drawOutlines(minecraft, graphics, camera, projector));
+            drawShares(minecraft, graphics, projector);
             Overlay.modeIcon(graphics, minecraft);
         } else if (lookedAt != null && minecraft.screen == null && QuickHands.config().keyHints() && link.serverHasMod()
                 && Util.getMillis() - lookedAtSince >= REST_MILLIS) {
@@ -568,7 +568,6 @@ public final class MouseMode {
         popups.update(minecraft, now);
         popups.draw(graphics, minecraft.font, projector, now);
         if (active && panel != null && (drag == Drag.NONE || panel.contains(guiX(minecraft), guiY(minecraft)))) {
-            graphics.nextStratum();
             panel.draw(graphics, minecraft.font, guiX(minecraft), guiY(minecraft));
         }
     }
@@ -580,17 +579,20 @@ public final class MouseMode {
         return button == null || button.puts();
     }
 
-    private void drawSweep(Minecraft minecraft, GuiGraphicsExtractor graphics, Camera camera, ScreenProjector projector) {
+    private void drawOutlines(Minecraft minecraft, GuiGraphics graphics, Camera camera, ScreenProjector projector) {
         if (QuickHands.config().outlines()) {
             int color = drag == Drag.COLLECT || !puts(minecraft) ? Overlay.OUT : Overlay.IN;
             for (Spot spot : inPlay) {
-                Overlay.outline(graphics, projector, camera.position(), spot, color);
+                Overlay.outline(graphics, projector, camera.getPosition(), spot, color);
             }
             boolean refused = hovered != null && drag == Drag.INSERT && !takesHeldItem(minecraft, hovered);
             if (hovered != null && (refused || !sweep.contains(hovered.target().key())) && isUseful(hovered)) {
-                Overlay.outline(graphics, projector, camera.position(), hovered, hoveredInReach && !refused ? color : Overlay.UNUSABLE);
+                Overlay.outline(graphics, projector, camera.getPosition(), hovered, hoveredInReach && !refused ? color : Overlay.UNUSABLE);
             }
         }
+    }
+
+    private void drawShares(Minecraft minecraft, GuiGraphics graphics, ScreenProjector projector) {
         if (drag == Drag.INSERT && QuickHands.config().numbers()) {
             Supply supply = new Supply(minecraft.player.getInventory());
             int[] shares = EvenSplit.shares(supply.count(),

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -14,7 +15,9 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
@@ -26,6 +29,9 @@ import org.jspecify.annotations.Nullable;
  * had opened the block, and is never shown.
  */
 public final class MenuSlots implements AutoCloseable {
+    /** Worth nothing, for the blocks that turn what they are given into something else at once. */
+    private static final Item MARKER = Items.BARRIER;
+
     private final @Nullable ServerPlayer player;
     private final @Nullable AbstractContainerMenu menu;
 
@@ -101,6 +107,45 @@ public final class MenuSlots implements AutoCloseable {
                 .toList();
     }
 
+    /** The slots that show this very stack. */
+    public List<Slot> showing(ItemStack held) {
+        List<Slot> same = ownSlots().filter(slot -> slot.getItem() == held).toList();
+        // Some blocks only hand out copies.
+        return same.isEmpty() ? ownSlots().filter(slot -> ItemStack.matches(slot.getItem(), held)).toList() : same;
+    }
+
+    /**
+     * For each place in the block, the slots that show it. An empty place is found by putting something in the empty
+     * slots of the menu for a moment, because an item handler can only be asked and not tried out.
+     */
+    public List<List<Slot>> showing(int size, IntFunction<ItemStack> places) {
+        List<List<Slot>> shown = new ArrayList<>();
+        for (int index = 0; index < size; index++) {
+            ItemStack held = places.apply(index);
+            shown.add(held.isEmpty() ? new ArrayList<>() : showing(held));
+        }
+        List<Integer> empty = IntStream.range(0, size).filter(index -> places.apply(index).isEmpty()).boxed().toList();
+        for (Slot slot : ownSlots().filter(slot -> !slot.hasItem()).toList()) {
+            try {
+                slot.set(new ItemStack(MARKER));
+                empty.stream().filter(index -> places.apply(index).is(MARKER)).forEach(index -> shown.get(index).add(slot));
+            } catch (RuntimeException e) {
+                QuickHands.LOGGER.debug("A slot could not be tried out", e);
+            } finally {
+                clear(slot);
+            }
+        }
+        return shown;
+    }
+
+    private static void clear(Slot slot) {
+        try {
+            slot.set(ItemStack.EMPTY);
+        } catch (RuntimeException e) {
+            QuickHands.LOGGER.debug("A slot could not be cleared", e);
+        }
+    }
+
     /** Whether a player could put the stack there by hand. True when the menu shows nothing. */
     public static boolean take(List<Slot> slots, ItemStack stack) {
         return slots.stream().allMatch(slot -> slot.mayPlace(stack));
@@ -114,6 +159,24 @@ public final class MenuSlots implements AutoCloseable {
     /** Whether any of the slots, just emptied, would take the stack back. A full upgrade slot may refuse what it holds. */
     public static boolean takeBack(List<Slot> slots, ItemStack held) {
         return slots.stream().anyMatch(slot -> slot.mayPlace(held));
+    }
+
+    /** The same for full slots, which are emptied for a moment. */
+    public static boolean takeBackWhenEmpty(List<Slot> slots, ItemStack held) {
+        return slots.stream().anyMatch(slot -> {
+            ItemStack before = slot.getItem();
+            try {
+                slot.set(ItemStack.EMPTY);
+            } catch (RuntimeException e) {
+                // It can only be read.
+                return false;
+            }
+            try {
+                return slot.mayPlace(held);
+            } finally {
+                slot.set(before);
+            }
+        });
     }
 
     /**

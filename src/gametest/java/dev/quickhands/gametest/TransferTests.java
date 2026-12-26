@@ -20,11 +20,9 @@ import java.util.stream.IntStream;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -73,7 +71,7 @@ public final class TransferTests {
 
     private static ServerPlayer holding(GameTestHelper helper, Item item, int count) {
         ServerPlayer player = player(helper, STAND, GameType.SURVIVAL);
-        player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(item, count));
+        player.getInventory().setItem(player.getInventory().selected, new ItemStack(item, count));
         return player;
     }
 
@@ -92,7 +90,7 @@ public final class TransferTests {
     }
 
     private static void release(ServerPlayer player) {
-        ServerSweeps.release(player, new Payloads.Release(player.getInventory().getSelectedSlot(), false));
+        ServerSweeps.release(player, new Payloads.Release(player.getInventory().selected, false));
     }
 
     private static void fuel(GameTestHelper helper, List<? extends Container> furnaces, Integer... expected) {
@@ -188,7 +186,7 @@ public final class TransferTests {
         tests.put("split_uses_every_stack_of_the_item", helper -> {
             var furnaces = furnaces(helper, 4);
             ServerPlayer player = holding(helper, Items.COAL, 10);
-            int other = (player.getInventory().getSelectedSlot() + 1) % 9;
+            int other = (player.getInventory().selected + 1) % 9;
             player.getInventory().setItem(other, new ItemStack(Items.COAL, 64));
             player.getInventory().setItem(20, new ItemStack(Items.COAL, 64));
             player.getInventory().setItem(21, new ItemStack(Items.CHARCOAL, 64));
@@ -203,7 +201,7 @@ public final class TransferTests {
         tests.put("split_empties_the_hand_last", helper -> {
             var furnaces = furnaces(helper, 2);
             ServerPlayer player = holding(helper, Items.RAW_IRON, 40);
-            int other = (player.getInventory().getSelectedSlot() + 1) % 9;
+            int other = (player.getInventory().selected + 1) % 9;
             player.getInventory().setItem(other, new ItemStack(Items.RAW_IRON, 64));
             player.getInventory().setItem(20, new ItemStack(Items.RAW_IRON, 64));
             touch(helper, player, spots(2));
@@ -228,7 +226,7 @@ public final class TransferTests {
             var furnaces = furnaces(helper, 2);
             ServerPlayer player = holding(helper, Items.OAK_LOG, 6);
             touch(helper, player, spots(2));
-            ServerSweeps.release(player, new Payloads.Release(player.getInventory().getSelectedSlot(), true));
+            ServerSweeps.release(player, new Payloads.Release(player.getInventory().selected, true));
             input(helper, furnaces, 3, 3);
             fuel(helper, furnaces, 0, 0);
             done(helper, player);
@@ -339,7 +337,7 @@ public final class TransferTests {
             Container stand = container(helper, spot(0), Blocks.BREWING_STAND);
             ServerPlayer player = holding(helper, Items.BLAZE_POWDER, 10);
             touch(helper, player, spot(0));
-            ServerSweeps.release(player, new Payloads.Release(player.getInventory().getSelectedSlot(), true));
+            ServerSweeps.release(player, new Payloads.Release(player.getInventory().selected, true));
             equal(helper, IntStream.range(0, 5).mapToObj(i -> stand.getItem(i).getCount()).toList(), List.of(0, 0, 0, 10, 0), "slots");
             done(helper, player);
         });
@@ -432,8 +430,7 @@ public final class TransferTests {
         tests.put("locked_chest_skipped", helper -> {
             Container chest = container(helper, spot(0), Blocks.CHEST);
             ItemStack locked = new ItemStack(Items.CHEST);
-            locked.set(DataComponents.LOCK, new LockCode(
-                    ItemPredicate.Builder.item().of(BuiltInRegistries.ITEM, Items.TRIPWIRE_HOOK).build()));
+            locked.set(DataComponents.LOCK, new LockCode("the right key"));
             ((BaseContainerBlockEntity) chest).applyComponentsFromItemStack(locked);
             var furnace = furnace(helper, spot(2));
             ServerPlayer player = holding(helper, Items.COAL, 10);
@@ -484,9 +481,9 @@ public final class TransferTests {
             var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
             helper.assertTrue(nether != null, "the test server has no Nether");
             BlockPos at = helper.absolutePos(STAND);
-            player.teleportTo(nether, at.getX(), 100, at.getZ(), Set.of(), 0, 0, true);
+            player.teleportTo(nether, at.getX(), 100, at.getZ(), Set.of(), 0, 0);
             release(player);
-            player.teleportTo(helper.getLevel(), at.getX(), at.getY(), at.getZ(), Set.of(), 0, 0, true);
+            player.teleportTo(helper.getLevel(), at.getX(), at.getY(), at.getZ(), Set.of(), 0, 0);
             release(player);
             fuel(helper, furnaces, 0);
             inHand(helper, player, 10);
@@ -515,7 +512,7 @@ public final class TransferTests {
         tests.put("wrong_slot_refused", helper -> {
             var furnaces = furnaces(helper, 1);
             ServerPlayer player = holding(helper, Items.COAL, 10);
-            int other = (player.getInventory().getSelectedSlot() + 1) % 9;
+            int other = (player.getInventory().selected + 1) % 9;
             player.getInventory().setItem(other, new ItemStack(Items.COAL, 10));
             touch(helper, player, spot(0));
             ServerSweeps.release(player, new Payloads.Release(other, false));

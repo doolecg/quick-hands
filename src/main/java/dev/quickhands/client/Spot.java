@@ -44,7 +44,7 @@ record Spot(BlockPos pos, Block block, Direction face, Target target, AABB box, 
     /** The sides that are not hidden by a solid block, so a wall of furnaces is outlined on its front only. */
     private static Set<Direction> openSides(Level level, BlockPos pos) {
         Set<Direction> open = EnumSet.allOf(Direction.class);
-        open.removeIf(side -> level.getBlockState(pos.relative(side)).isSolidRender());
+        open.removeIf(side -> level.getBlockState(pos.relative(side)).isSolidRender(level, pos.relative(side)));
         return open;
     }
 

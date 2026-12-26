@@ -60,7 +60,7 @@ public final class Transfers {
         List<Moved> finish(ServerPlayer player) {
             counts.values().removeIf(count -> count == 0);
             if (counts.keySet().stream().anyMatch(stop -> angersPiglins(player.level().getBlockState(stop.touch().pos()).getBlock()))) {
-                PiglinAi.angerNearbyPiglins(player.level(), player, true);
+                PiglinAi.angerNearbyPiglins(player, true);
             }
             return counts.entrySet().stream().map(entry -> new Moved(entry.getKey().touch().pos(), entry.getValue())).toList();
         }
@@ -75,7 +75,7 @@ public final class Transfers {
      */
     public static List<Moved> insert(ServerPlayer player, List<Touch> touches, int slot, boolean forceInput) {
         Inventory inventory = player.getInventory();
-        if (slot != inventory.getSelectedSlot() || inventory.getSelectedItem().isEmpty()) {
+        if (slot != inventory.selected || inventory.getSelected().isEmpty()) {
             return List.of();
         }
         List<Stop> stops = usable(player, touches);
@@ -117,7 +117,7 @@ public final class Transfers {
      */
     public static List<Moved> put(ServerPlayer player, List<Touch> touches, Action action, int slot, boolean hotbarToo) {
         Inventory inventory = player.getInventory();
-        if (slot != inventory.getSelectedSlot()) {
+        if (slot != inventory.selected) {
             return List.of();
         }
         List<Stop> stops = usable(player, touches);
@@ -138,7 +138,7 @@ public final class Transfers {
             load(player, furnaces, true, action == Action.PUT_INPUT, tally);
         }
         if (action == Action.PUT_ALL) {
-            if (!machines.isEmpty() && !inventory.getSelectedItem().isEmpty()) {
+            if (!machines.isEmpty() && !inventory.getSelected().isEmpty()) {
                 share(new Supply(inventory), machines, false, tally);
             }
             store(inventory, storage, hotbarToo, tally);
@@ -154,13 +154,13 @@ public final class Transfers {
     private static void load(ServerPlayer player, List<Stop> furnaces, boolean input, boolean burnableHeld, Tally tally) {
         Inventory inventory = player.getInventory();
         List<Stop> waiting = new ArrayList<>(furnaces);
-        ItemStack held = inventory.getSelectedItem().copy();
+        ItemStack held = inventory.getSelected().copy();
         List<ItemStack> kinds = new ArrayList<>();
         boolean burns = Fuels.isFuel(player.level(), held);
         if (!held.isEmpty() && !held.isDamageableItem() && (input ? !burns || burnableHeld : burns)) {
             kinds.add(held);
         }
-        List<ItemStack> carried = inventory.getNonEquipmentItems();
+        List<ItemStack> carried = inventory.items;
         IntStream.concat(IntStream.range(Inventory.getSelectionSize(), carried.size()), IntStream.range(0, Inventory.getSelectionSize()))
                 .mapToObj(carried::get)
                 .filter(stack -> !stack.isEmpty() && (input
@@ -179,8 +179,8 @@ public final class Transfers {
 
     /** Fills one block after the other with the backpack, and with the item in the hand if it stacks. */
     private static void store(Inventory inventory, List<Stop> storage, boolean hotbarToo, Tally tally) {
-        List<ItemStack> carried = inventory.getNonEquipmentItems();
-        ItemStack held = inventory.getSelectedItem().copy();
+        List<ItemStack> carried = inventory.items;
+        ItemStack held = inventory.getSelected().copy();
         for (int slot = 0; slot < carried.size(); slot++) {
             ItemStack stack = carried.get(slot);
             boolean goes = hotbarToo || !Inventory.isHotbarSlot(slot)
@@ -269,7 +269,7 @@ public final class Transfers {
             ItemStack kept = stack.split(fits);
             player.getInventory().add(kept);
         }
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         while (!stack.isEmpty()) {
             ItemStack dropped = stack.split(stack.getMaxStackSize());
             ItemEntity entity = new ItemEntity(level, player.getX(), player.getY(), player.getZ(), dropped, 0, 0, 0);
@@ -281,7 +281,7 @@ public final class Transfers {
     private static int room(Inventory inventory, ItemStack stack) {
         int max = Math.min(inventory.getMaxStackSize(stack), stack.getMaxStackSize());
         int room = 0;
-        for (ItemStack held : inventory.getNonEquipmentItems()) {
+        for (ItemStack held : inventory.items) {
             if (held.isEmpty()) {
                 room += max;
             } else if (ItemStack.isSameItemSameComponents(held, stack)) {

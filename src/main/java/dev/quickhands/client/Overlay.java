@@ -1,16 +1,16 @@
 package dev.quickhands.client;
 
+import com.mojang.math.Axis;
 import dev.quickhands.QuickHands;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +23,7 @@ final class Overlay {
     /** Too far away, or no place for the held item. */
     static final int UNUSABLE = 0xFF9A9A9A;
 
-    private static final Identifier MODE_ICON = QuickHands.id("mouse_mode");
+    private static final ResourceLocation MODE_ICON = QuickHands.id("mouse_mode");
     private static final int ICON_WIDTH = 17;
     private static final int ICON_HEIGHT = 13;
     private static final int HOTBAR_HALF_WIDTH = 91;
@@ -56,7 +56,7 @@ final class Overlay {
     }
 
     /** Outlines the sides of a block that can be seen. */
-    static void outline(GuiGraphicsExtractor graphics, ScreenProjector projector, Vec3 camera, Spot spot, int color) {
+    static void outline(GuiGraphics graphics, ScreenProjector projector, Vec3 camera, Spot spot, int color) {
         AABB box = spot.box();
         Set<Direction> open = spot.openSides();
         boolean[][] visible = {
@@ -91,35 +91,35 @@ final class Overlay {
         return false;
     }
 
-    private static void line(GuiGraphicsExtractor graphics, Vector2f from, Vector2f to, int color) {
+    private static void line(GuiGraphics graphics, Vector2f from, Vector2f to, int color) {
         var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(from.x, from.y);
-        pose.rotate((float) Math.atan2(to.y - from.y, to.x - from.x));
+        pose.pushPose();
+        pose.translate(from.x, from.y, 0);
+        pose.mulPose(Axis.ZP.rotation((float) Math.atan2(to.y - from.y, to.x - from.x)));
         // Stretched to the exact length, because rectangles only come in whole pixels.
-        pose.scale(from.distance(to), 1);
+        pose.scale(from.distance(to), 1, 1);
         graphics.fill(0, -1, 1, 1, color);
-        pose.popMatrix();
+        pose.popPose();
     }
 
     /** Beside the hotbar, on the side the off hand does not use. */
-    static void modeIcon(GuiGraphicsExtractor graphics, Minecraft minecraft) {
+    static void modeIcon(GuiGraphics graphics, Minecraft minecraft) {
         int gap = HOTBAR_HALF_WIDTH + ICON_GAP
                 + (minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? ATTACK_INDICATOR_WIDTH : 0);
         int center = graphics.guiWidth() / 2;
         int x = minecraft.player.getMainArm() == HumanoidArm.RIGHT ? center + gap : center - gap - ICON_WIDTH;
         int y = graphics.guiHeight() - (HOTBAR_HEIGHT + ICON_HEIGHT) / 2;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MODE_ICON, x, y, ICON_WIDTH, ICON_HEIGHT);
+        graphics.blitSprite(MODE_ICON, x, y, ICON_WIDTH, ICON_HEIGHT);
     }
 
     /** The nearest scale at which the dots of the font are whole pixels, so that small text stays sharp. */
     static float scale(float size) {
-        int gui = Minecraft.getInstance().getWindow().getGuiScale();
+        int gui = (int) Minecraft.getInstance().getWindow().getGuiScale();
         return (float) Math.max(Math.min(MIN_DOT, gui), Math.round(gui * size)) / gui;
     }
 
     /** Each key and what it does, side by side under the crosshair. */
-    static void keyHints(GuiGraphicsExtractor graphics, Font font, List<HeldKey> keys) {
+    static void keyHints(GuiGraphics graphics, Font font, List<HeldKey> keys) {
         if (keys.isEmpty()) {
             return;
         }
@@ -129,37 +129,37 @@ final class Overlay {
         }
         float scale = scale(HINT_SIZE);
         var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(graphics.guiWidth() / 2f, graphics.guiHeight() / 2f + HINT_DISTANCE);
-        pose.scale(scale, scale);
+        pose.pushPose();
+        pose.translate(graphics.guiWidth() / 2f, graphics.guiHeight() / 2f + HINT_DISTANCE, 0);
+        pose.scale(scale, scale, 1);
         int x = -width / 2;
         int y = 0;
         for (HeldKey key : keys) {
             Component keyName = key.key().getTranslatedKeyMessage();
             int box = font.width(keyName) + 2 * HINT_MARGIN;
             graphics.fill(x, y - 2, x + box, y + font.lineHeight + 1, HINT_BACKGROUND);
-            graphics.text(font, keyName, x + HINT_MARGIN, y, key.action().puts() ? IN : OUT, false);
-            graphics.text(font, name(key), x + box + HINT_MARGIN, y, HINT_TEXT, true);
+            graphics.drawString(font, keyName, x + HINT_MARGIN, y, key.action().puts() ? IN : OUT, false);
+            graphics.drawString(font, name(key), x + box + HINT_MARGIN, y, HINT_TEXT, true);
             x += box + HINT_MARGIN + font.width(name(key)) + HINT_GAP;
         }
-        pose.popMatrix();
+        pose.popPose();
     }
 
     private static Component name(HeldKey key) {
         return Component.translatable(key.key().getName());
     }
 
-    static void label(GuiGraphicsExtractor graphics, Font font, String text, float x, float y, int color, float alpha) {
+    static void label(GuiGraphics graphics, Font font, String text, float x, float y, int color, float alpha) {
         if (alpha < MIN_ALPHA) {
             return;
         }
         var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
+        pose.pushPose();
+        pose.translate(x, y, 0);
         float scale = scale(NUMBER_SIZE);
-        pose.scale(scale, scale);
-        pose.translate(-font.width(text) / 2f, -font.lineHeight / 2f);
-        graphics.text(font, text, 0, 0, Math.round(alpha * 0xFF) << 24 | color & 0xFFFFFF, true);
-        pose.popMatrix();
+        pose.scale(scale, scale, 1);
+        pose.translate(-font.width(text) / 2f, -font.lineHeight / 2f, 0);
+        graphics.drawString(font, text, 0, 0, Math.round(alpha * 0xFF) << 24 | color & 0xFFFFFF, true);
+        pose.popPose();
     }
 }

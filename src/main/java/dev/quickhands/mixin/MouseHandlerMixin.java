@@ -3,7 +3,6 @@ package dev.quickhands.mixin;
 import dev.quickhands.client.MouseMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,10 +17,10 @@ public abstract class MouseHandlerMixin {
     @Final
     private Minecraft minecraft;
 
-    @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
-    private void quickhands$onButton(long handle, MouseButtonInfo button, int action, CallbackInfo ci) {
-        if (handle == minecraft.getWindow().handle() && minecraft.screen == null && minecraft.getOverlay() == null
-                && MouseMode.get().onButton(button.button(), action == 1)) {
+    @Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
+    private void quickhands$onButton(long handle, int button, int action, int modifiers, CallbackInfo ci) {
+        if (handle == minecraft.getWindow().getWindow() && minecraft.screen == null && minecraft.getOverlay() == null
+                && MouseMode.get().onButton(button, action == 1)) {
             ci.cancel();
         }
     }

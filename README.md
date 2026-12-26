@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Minecraft-26.1.2-55aaff?style=flat-square&labelColor=171619" alt="Minecraft 26.1.2">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.1-55aaff?style=flat-square&labelColor=171619" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/Fabric-yes-ffaa33?style=flat-square&labelColor=171619" alt="Fabric: yes">
   <img src="https://img.shields.io/badge/NeoForge-yes-ffaa33?style=flat-square&labelColor=171619" alt="NeoForge: yes">
   <img src="https://img.shields.io/badge/licence-MIT-969ca6?style=flat-square&labelColor=171619" alt="Licence: MIT">
@@ -129,7 +129,7 @@ You can also edit `config/quickhands.json` and restart the game. A file the mod 
 | 26.1.2 | Yes | Yes | 25 | [`port/26.1.2`](https://github.com/doolecg/quick-hands/tree/port/26.1.2) |
 | 1.21.1 | Yes | Yes | 21 | [`port/1.21.1`](https://github.com/doolecg/quick-hands/tree/port/1.21.1) |
 
-Every version has the same features. This branch is for 26.1.2.
+Every version has the same features. This branch is for 1.21.1.
 
 Fabric needs loader 0.18.4 or newer and Fabric API.
 
@@ -148,22 +148,24 @@ The item tag `quickhands:furnace_fuel` holds what `H` and **Put all** use as fue
 
 ## Build from source
 
-Needs JDK 25. The mod version is set in the root `gradle.properties`.
+Needs JDK 21. The mod version is set in the root `gradle.properties`.
 
-    git clone -b port/26.1.2 https://github.com/doolecg/quick-hands.git
+    git clone -b port/1.21.1 https://github.com/doolecg/quick-hands.git
     cd quick-hands
     ./gradlew build
-    ./gradlew -p ports/26.1.2-fabric build
+    ./gradlew -p ports/1.21.1-fabric build
 
 The first build is NeoForge, the second Fabric. Each jar is written to the `build/libs` of its build.
 
 Tests in the game:
 
     ./gradlew runGameTestServer
-    ./gradlew -p ports/26.1.2-fabric runGameTest
-    ./gradlew -p ports/26.1.2-fabric runClientGameTest
+    ./gradlew -p ports/1.21.1-fabric runGameTest
 
-`./gradlew runClientDrive` plays the main steps in a NeoForge client on its own. It needs a flat world in `run/drive/saves/drive`.
+These play the main steps in a client on their own. Each needs a flat world in `run/drive/saves/drive` of its build:
+
+    ./gradlew runClientDrive
+    ./gradlew -p ports/1.21.1-fabric runClientDrive
 
 ## Report a problem
 

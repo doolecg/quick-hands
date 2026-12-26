@@ -53,7 +53,7 @@ public final class TestSupport {
 
     public static AbstractFurnaceBlockEntity furnace(GameTestHelper helper, BlockPos relative) {
         helper.setBlock(relative, Blocks.FURNACE);
-        return helper.getBlockEntity(relative, AbstractFurnaceBlockEntity.class);
+        return helper.getBlockEntity(relative);
     }
 
     public static Container container(GameTestHelper helper, BlockPos relative, Block block) {

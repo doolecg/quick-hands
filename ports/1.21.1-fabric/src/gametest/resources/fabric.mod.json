@@ -7,12 +7,9 @@
   "entrypoints": {
     "main": ["dev.quickhands.fabric.gametest.FabricTestSetup"],
     "fabric-gametest": [
-      "dev.quickhands.fabric.gametest.FabricGameTests",
+      "dev.quickhands.gametest.QuickHandsGameTests",
       "dev.quickhands.fabric.gametest.FabricOnlyGameTests"
     ],
-    "fabric-client-gametest": [
-      "dev.quickhands.fabric.gametest.MouseModeClientTest",
-      "dev.quickhands.fabric.gametest.DedicatedServerClientTest"
-    ]
+    "client": ["dev.quickhands.fabric.gametest.FabricClientDrive"]
   }
 }

@@ -12,7 +12,7 @@ public final class Supply {
 
     /** Of the item in the player's hand. */
     public Supply(Inventory inventory) {
-        this(inventory, inventory.getSelectedItem());
+        this(inventory, inventory.getSelected());
     }
 
     public Supply(Inventory inventory, ItemStack kind) {
@@ -26,7 +26,7 @@ public final class Supply {
 
     public int count() {
         int count = 0;
-        for (ItemStack stack : inventory.getNonEquipmentItems()) {
+        for (ItemStack stack : inventory.items) {
             count += matches(stack) ? stack.getCount() : 0;
         }
         return count;
@@ -34,15 +34,15 @@ public final class Supply {
 
     /** Takes from the backpack first, then from the hotbar, and from the hand last. */
     public void take(int amount) {
-        List<ItemStack> stacks = inventory.getNonEquipmentItems();
+        List<ItemStack> stacks = inventory.items;
         int left = amount;
         // The hotbar is at the front of the list.
         for (int slot = stacks.size() - 1; slot >= 0 && left > 0; slot--) {
-            if (slot != inventory.getSelectedSlot()) {
+            if (slot != inventory.selected) {
                 left -= takeFrom(stacks.get(slot), left);
             }
         }
-        takeFrom(inventory.getSelectedItem(), left);
+        takeFrom(inventory.getSelected(), left);
     }
 
     private int takeFrom(ItemStack stack, int amount) {

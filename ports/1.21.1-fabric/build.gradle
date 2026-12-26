@@ -1,0 +1,92 @@
+plugins {
+    id 'java'
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+apply from: '../common.gradle'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.terraformersmc.com/releases/' } }
+        filter { includeGroup 'com.terraformersmc' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    // Minecraft brings it itself from 1.21.9 on.
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Optional for players. To run with it: ./gradlew runClient -Pmodmenu
+    modCompileOnly "com.terraformersmc:modmenu:${mod_menu_version}"
+    if (project.hasProperty('modmenu')) {
+        modRuntimeOnly "com.terraformersmc:modmenu:${mod_menu_version}"
+    }
+}
+
+// Lootr 1.21.1-1.11.38.128, for its own test: ./gradlew runGameTest -Plootr
+if (project.hasProperty('lootr')) {
+    dependencies {
+        modRuntimeOnly 'maven.modrinth:lootr:YEKG3CzF'
+        // Cloth Config 15.0.166, which Lootr needs on Fabric.
+        modRuntimeOnly 'maven.modrinth:cloth-config:cJ3qekXn'
+    }
+}
+
+// The jar for players is the remapped one. Same name as in the other versions.
+jar.archiveClassifier = 'fabric-dev'
+remapJar.archiveClassifier = 'fabric'
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'quickhands_test'
+        enableGameTests = true
+        // This version of the Fabric API has no client tests. See clientDrive below.
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
+// The tests in the root project are shared by both loaders, its NeoForge test glue is not.
+sourceSets.gametest {
+    java {
+        srcDir '../../src/gametest/java'
+        exclude '**/neoforge/**'
+    }
+    resources {
+        srcDir '../../src/gametest/resources'
+        exclude 'META-INF/neoforge.mods.toml'
+    }
+}
+
+loom {
+    runs {
+        // Plays the mod in a real client on its own. Needs a world in run/drive/saves/drive.
+        clientDrive {
+            client()
+            source sourceSets.gametest
+            runDir 'run/drive'
+            programArgs '--width', '1920', '--height', '1080'
+            // With -Pvisit=with or -Pvisit=without it joins localhost:25599 instead, a server with or without the mod.
+            if (project.hasProperty('visit')) {
+                vmArg "-Dquickhands.drive=${project.property('visit')}"
+                programArgs '--quickPlayMultiplayer', 'localhost:25599'
+            } else {
+                vmArg '-Dquickhands.drive=world'
+                programArgs '--quickPlaySingleplayer', 'drive'
+            }
+        }
+        client {
+            programArgs '--width', '1920', '--height', '1080'
+        }
+    }
+}

@@ -26,7 +26,7 @@ final class NeoForgePlatform implements Platform {
 
     @Override
     public boolean isDedicatedServer() {
-        return FMLEnvironment.getDist() == Dist.DEDICATED_SERVER;
+        return FMLEnvironment.dist == Dist.DEDICATED_SERVER;
     }
 
     @Override
@@ -42,7 +42,7 @@ final class NeoForgePlatform implements Platform {
 
     @Override
     public boolean isFuel(Level level, ItemStack stack) {
-        return stack.getBurnTime(null, level.fuelValues()) > 0;
+        return stack.getBurnTime(null) > 0;
     }
 
     @Override

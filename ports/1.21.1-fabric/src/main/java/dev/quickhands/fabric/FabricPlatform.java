@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
@@ -42,7 +43,7 @@ final class FabricPlatform implements Platform {
 
     @Override
     public boolean isFuel(Level level, ItemStack stack) {
-        return level.fuelValues().isFuel(stack);
+        return AbstractFurnaceBlockEntity.isFuel(stack);
     }
 
     @Override

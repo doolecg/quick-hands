@@ -27,13 +27,13 @@ public final class QuickHandsFabric implements ModInitializer {
         receive(Payloads.Cancel.TYPE, Payloads.Cancel.CODEC, (player, message) -> ServerSweeps.cancel(player));
         receive(Payloads.Collect.TYPE, Payloads.Collect.CODEC, ServerSweeps::collect);
         receive(Payloads.Act.TYPE, Payloads.Act.CODEC, ServerSweeps::act);
-        PayloadTypeRegistry.clientboundPlay().register(Payloads.Result.TYPE, Payloads.Result.CODEC);
+        PayloadTypeRegistry.playS2C().register(Payloads.Result.TYPE, Payloads.Result.CODEC);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ServerSweeps.forget(handler.getPlayer().getUUID()));
     }
 
     private static <T extends CustomPacketPayload> void receive(CustomPacketPayload.Type<T> type,
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<ServerPlayer, T> action) {
-        PayloadTypeRegistry.serverboundPlay().register(type, codec);
+        PayloadTypeRegistry.playC2S().register(type, codec);
         ServerPlayNetworking.registerGlobalReceiver(type, (message, context) -> action.accept(context.player(), message));
     }
 }

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
@@ -69,7 +69,7 @@ final class Popups {
         popups.removeIf(popup -> PopTiming.progress(now, popup.start) >= 1);
     }
 
-    void draw(GuiGraphicsExtractor graphics, Font font, ScreenProjector projector, long now) {
+    void draw(GuiGraphics graphics, Font font, ScreenProjector projector, long now) {
         if (!QuickHands.config().numbers()) {
             return;
         }

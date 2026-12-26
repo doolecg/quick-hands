@@ -6,9 +6,10 @@ import dev.quickhands.gametest.TestMachine;
 import dev.quickhands.gametest.TestMachine.Layout;
 import dev.quickhands.gametest.TestSupport;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -16,10 +17,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /** Only Fabric has storage that does not show its slots. */
-public final class FabricOnlyGameTests {
+public final class FabricOnlyGameTests implements FabricGameTest {
     private static final BlockPos POS = new BlockPos(2, 1, 2);
 
-    @GameTest(structure = "quickhands_test:empty", maxTicks = QuickHandsGameTests.MAX_TICKS)
+    @GameTest(template = QuickHandsGameTests.EMPTY, timeoutTicks = QuickHandsGameTests.MAX_TICKS)
     public void machine_without_slots(GameTestHelper helper) {
         helper.setBlock(POS, TestMachine.BLOCK);
         TestMachine machine = FabricTestMachine.create(helper.absolutePos(POS), Layout.MACHINE, false);

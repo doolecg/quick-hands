@@ -11,7 +11,7 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
 repositories {
@@ -61,8 +61,15 @@ neoForge {
             client()
             gameDirectory = file('run/drive')
             sourceSet = sourceSets.gametest
-            systemProperty 'quickhands.drive', 'true'
-            programArguments.addAll '--width', '1920', '--height', '1080', '--quickPlaySingleplayer', 'drive'
+            programArguments.addAll '--width', '1920', '--height', '1080'
+            // With -Pvisit=with or -Pvisit=without it joins localhost:25599 instead, a server with or without the mod.
+            if (project.hasProperty('visit')) {
+                systemProperty 'quickhands.drive', project.property('visit').toString()
+                programArguments.addAll '--quickPlayMultiplayer', 'localhost:25599'
+            } else {
+                systemProperty 'quickhands.drive', 'world'
+                programArguments.addAll '--quickPlaySingleplayer', 'drive'
+            }
             loadedMods = [mods.quickhands, mods.quickhands_test]
         }
         gameTestServer {
@@ -76,13 +83,17 @@ neoForge {
 }
 
 dependencies {
+    // Minecraft brings it itself from 1.21.9 on.
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    gametestCompileOnly 'org.jspecify:jspecify:1.0.0'
+    testCompileOnly 'org.jspecify:jspecify:1.0.0'
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    // Lootr 1.23.38.123, for its own test: ./gradlew runGameTestServer -Plootr
+    // Lootr 1.21.1-1.11.38.128, for its own test: ./gradlew runGameTestServer -Plootr
     if (project.hasProperty('lootr')) {
-        runtimeOnly 'maven.modrinth:lootr:nGDBqS5U'
-        gametestRuntimeOnly 'maven.modrinth:lootr:nGDBqS5U'
+        runtimeOnly 'maven.modrinth:lootr:ptToQiRD'
+        gametestRuntimeOnly 'maven.modrinth:lootr:ptToQiRD'
     }
 }
 

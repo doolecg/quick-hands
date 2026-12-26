@@ -32,15 +32,15 @@ public final class Lootr {
     static @Nullable Container open(ServerPlayer player, BlockPos pos) {
         try {
             Class<?> api = Class.forName(API + "LootrAPI");
-            Class<?> container = Class.forName(API + "data.ILootrContainerInstance");
-            Class<?> menuBuilder = Class.forName(API + "interfaces.container.IMenuBuilder");
+            Class<?> container = Class.forName(API + "data.ILootrInfoProvider");
+            Class<?> menuBuilder = Class.forName(API + "MenuBuilder");
             Object instance = instance(container, player.level(), pos);
             if (instance == null || !(boolean) container.getMethod("canPlayerOpen", ServerPlayer.class).invoke(instance, player)) {
                 return null;
             }
             boolean withoutScreen = true;
-            Method open = Class.forName(API + "interfaces.lootr.ILootrAPI")
-                    .getMethod("handleInstanceOpen", container, ServerPlayer.class, menuBuilder, boolean.class);
+            Method open = Class.forName(API + "ILootrAPI")
+                    .getMethod("handleProviderOpen", container, ServerPlayer.class, menuBuilder, boolean.class);
             try {
                 open.invoke(api.getField("INSTANCE").get(null), instance, player, null, withoutScreen);
             } catch (InvocationTargetException e) {

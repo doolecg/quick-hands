@@ -13,8 +13,6 @@ import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -80,20 +78,20 @@ public final class SettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent event) {
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (choosing == null) {
-            return super.keyPressed(event);
+            return super.keyPressed(key, scanCode, modifiers);
         }
-        choose(event.isEscape() ? InputConstants.UNKNOWN : InputConstants.getKey(event));
+        choose(key == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(key, scanCode));
         return true;
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    public boolean mouseClicked(double x, double y, int button) {
         if (choosing == null) {
-            return super.mouseClicked(event, doubleClick);
+            return super.mouseClicked(x, y, button);
         }
-        choose(InputConstants.Type.MOUSE.getOrCreate(event.button()));
+        choose(InputConstants.Type.MOUSE.getOrCreate(button));
         return true;
     }
 
