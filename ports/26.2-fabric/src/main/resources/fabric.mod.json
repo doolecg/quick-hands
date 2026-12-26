@@ -5,7 +5,7 @@
   "name": "Quick Hands",
   "description": "Drag a stack across furnaces and chests to share it out. Drag back to collect.",
   "authors": ["doolecg"],
-  "license": "MIT",
+  "license": "All Rights Reserved",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.quickhands.fabric.QuickHandsFabric"],

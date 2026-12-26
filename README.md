@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Minecraft-26.2-55aaff?style=flat-square&labelColor=171619" alt="Minecraft 26.2">
   <img src="https://img.shields.io/badge/Fabric-yes-ffaa33?style=flat-square&labelColor=171619" alt="Fabric: yes">
   <img src="https://img.shields.io/badge/NeoForge-yes-ffaa33?style=flat-square&labelColor=171619" alt="NeoForge: yes">
-  <img src="https://img.shields.io/badge/licence-MIT-969ca6?style=flat-square&labelColor=171619" alt="Licence: MIT">
+  <img src="https://img.shields.io/badge/licence-all%20rights%20reserved-969ca6?style=flat-square&labelColor=171619" alt="Licence: all rights reserved">
 </p>
 
 <p align="center">
@@ -135,7 +135,7 @@ Fabric needs loader 0.18.4 or newer and Fabric API.
 
 ## Modpacks and servers
 
-You may put Quick Hands in any modpack.
+You may put the unmodified mod in any modpack.
 
 The mod has to be on the server as well as on your client. In singleplayer there is nothing else to do. You can join servers without it, and players without it can join yours.
 
@@ -171,4 +171,6 @@ Tests in the game:
 
 ## Licence
 
-[MIT](LICENSE). Quick Hands is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
+Copyright © 2026 doolecg. All rights reserved. You can read the code here, but it is not open source: apart from [use in modpacks](#modpacks-and-servers), nothing may be copied, changed or shared again without written permission. The full text is in [LICENSE](LICENSE).
+
+Quick Hands is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
