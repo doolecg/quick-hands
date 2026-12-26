@@ -29,9 +29,9 @@ dependencies {
     }
 }
 
-// Lootr 1.26.43.126, for its own test: ./gradlew runGameTest -Plootr
+// Lootr 1.25.42.124, for its own test: ./gradlew runGameTest -Plootr
 if (project.hasProperty('lootr')) {
-    dependencies { runtimeOnly 'maven.modrinth:lootr:rl0d9B7P' }
+    dependencies { runtimeOnly 'maven.modrinth:lootr:gVwn7m2v' }
 }
 
 fabricApi {

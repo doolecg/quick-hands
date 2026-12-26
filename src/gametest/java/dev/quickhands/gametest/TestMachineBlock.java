@@ -53,7 +53,7 @@ public final class TestMachineBlock extends Block {
         private Menu(int id, Placed placed) {
             super(null, id);
             for (int index = 0; index < placed.layout.slotsInMenu(); index++) {
-                addSlot(new Slot(placed.filter, index, 0, 0, Slot.Section.CONTAINER) {
+                addSlot(new Slot(placed.filter, index, 0, 0) {
                     private boolean isFilter() {
                         return placed.layout.isFilter(getContainerSlot());
                     }

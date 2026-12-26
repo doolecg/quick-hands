@@ -7,7 +7,7 @@ import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -109,7 +109,7 @@ final class Overlay {
         int center = graphics.guiWidth() / 2;
         int x = minecraft.player.getMainArm() == HumanoidArm.RIGHT ? center + gap : center - gap - ICON_WIDTH;
         int y = graphics.guiHeight() - (HOTBAR_HEIGHT + ICON_HEIGHT) / 2;
-        graphics.blitSprite(GuiPipeline.TEXTURED, MODE_ICON, x, y, ICON_WIDTH, ICON_HEIGHT);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MODE_ICON, x, y, ICON_WIDTH, ICON_HEIGHT);
     }
 
     /** The nearest scale at which the dots of the font are whole pixels, so that small text stays sharp. */

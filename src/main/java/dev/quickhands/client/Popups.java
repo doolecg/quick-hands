@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
@@ -63,8 +62,7 @@ final class Popups {
             if (!popup.ticked && now >= popup.start) {
                 popup.ticked = true;
                 if (QuickHands.config().sound()) {
-                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
-                            BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ITEM_PICKUP), popup.pitch, VOLUME));
+                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ITEM_PICKUP, popup.pitch, VOLUME));
                 }
             }
         }

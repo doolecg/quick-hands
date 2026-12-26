@@ -30,6 +30,6 @@ public final class QuickHandsFabricClient implements ClientModInitializer {
         Keys.create(KeyMapping.Category::register).forEach(KeyMappingHelper::registerKeyMapping);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Result.TYPE, (message, context) -> mouseMode.onResult(message));
         ClientTickEvents.END_CLIENT_TICK.register(mouseMode::tick);
-        HudElementRegistry.addLast(QuickHands.id("overlay"), graphics -> mouseMode.draw(graphics));
+        HudElementRegistry.addLast(QuickHands.id("overlay"), (graphics, delta) -> mouseMode.draw(graphics));
     }
 }

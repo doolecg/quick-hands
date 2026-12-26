@@ -15,7 +15,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderHudEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
@@ -47,6 +47,6 @@ public final class QuickHandsNeoForgeClient {
         modBus.addListener(RegisterClientPayloadHandlersEvent.class, event ->
                 event.register(Payloads.Result.TYPE, (message, context) -> mouseMode.onResult(message)));
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> mouseMode.tick(Minecraft.getInstance()));
-        NeoForge.EVENT_BUS.addListener(RenderHudEvent.Post.class, event -> mouseMode.draw(event.getGuiGraphics()));
+        NeoForge.EVENT_BUS.addListener(RenderGuiEvent.Post.class, event -> mouseMode.draw(event.getGuiGraphics()));
     }
 }
