@@ -18,7 +18,7 @@ public final class CursorRay {
 
     public static @Nullable BlockHitResult pick(Minecraft minecraft, double windowX, double windowY) {
         Window window = minecraft.getWindow();
-        Camera camera = minecraft.gameRenderer.mainCamera();
+        Camera camera = minecraft.gameRenderer.getMainCamera();
         float x = (float) (2 * windowX / window.getScreenWidth() - 1);
         float y = (float) (1 - 2 * windowY / window.getScreenHeight());
         Vec3 direction = camera.getNearPlane(camera.getFov()).getPointOnPlane(x, y).normalize();

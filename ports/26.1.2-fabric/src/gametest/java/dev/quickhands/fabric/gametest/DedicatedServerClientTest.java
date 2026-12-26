@@ -22,7 +22,7 @@ public final class DedicatedServerClientTest implements FabricClientGameTest {
         QuickHands.config().setLeaveAfterDrag(true);
         try (var server = context.worldBuilder().createServer()) {
             try (var connection = server.connect()) {
-                Wall wall = new Wall(context, server, connection);
+                Wall wall = new Wall(context, server, connection.getClientLevel());
                 wall.build();
                 wall.setUp("coal 10");
                 context.getInput().pressKey(Keys.toggle());

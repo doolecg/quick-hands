@@ -129,15 +129,15 @@ public final class NeoForgeClientDrive {
             check(ingots == 32, "collected " + ingots + " of 32 ingots, left are " + held(2));
             check(!MouseMode.get().active(), "letting go did not leave mouse mode");
         });
-        then(5, () -> Minecraft.getInstance().gui.setScreen(new SettingsScreen(null)));
+        then(5, () -> Minecraft.getInstance().setScreen(new SettingsScreen(null)));
         then(5, () -> picture("neoforge-4-settings"));
-        then(3, () -> Minecraft.getInstance().gui.setScreen(null));
+        then(3, () -> Minecraft.getInstance().setScreen(null));
         then(3, () -> KeyMapping.click(Keys.toggle().getKey()));
         then(3, () -> check(MouseMode.get().active(), "mouse mode did not start again"));
         buttons();
         then(3, () -> Minecraft.getInstance().pauseGame(false));
         then(2, () -> {
-            check(!MouseMode.get().active() && Minecraft.getInstance().gui.screen() == null, "Esc did not leave mouse mode");
+            check(!MouseMode.get().active() && Minecraft.getInstance().screen == null, "Esc did not leave mouse mode");
             check(Minecraft.getInstance().mouseHandler.isMouseGrabbed(), "the mouse was not taken back");
         });
         keys();
@@ -373,7 +373,7 @@ public final class NeoForgeClientDrive {
 
     private static void pointAt(Vec3 point) {
         Minecraft minecraft = Minecraft.getInstance();
-        var camera = minecraft.gameRenderer.mainCamera();
+        var camera = minecraft.gameRenderer.getMainCamera();
         Vector2f at = new ScreenProjector(camera.getViewRotationProjectionMatrix(new Matrix4f()), camera.position(),
                 minecraft.getWindow().getScreenWidth(), minecraft.getWindow().getScreenHeight())
                 .project(point);
@@ -422,7 +422,7 @@ public final class NeoForgeClientDrive {
 
     private static void picture(String name) {
         Minecraft minecraft = Minecraft.getInstance();
-        Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.gameRenderer.mainRenderTarget(), 1, message -> {
+        Screenshot.grab(minecraft.gameDirectory, name + ".png", minecraft.getMainRenderTarget(), 1, message -> {
         });
     }
 }

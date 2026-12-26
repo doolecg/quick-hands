@@ -79,10 +79,10 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    // Lootr 1.24.41.124, for its own test: ./gradlew runGameTestServer -Plootr
+    // Lootr 1.23.38.123, for its own test: ./gradlew runGameTestServer -Plootr
     if (project.hasProperty('lootr')) {
-        runtimeOnly 'maven.modrinth:lootr:qsxWCPd3'
-        gametestRuntimeOnly 'maven.modrinth:lootr:qsxWCPd3'
+        runtimeOnly 'maven.modrinth:lootr:nGDBqS5U'
+        gametestRuntimeOnly 'maven.modrinth:lootr:nGDBqS5U'
     }
 }
 

@@ -20,7 +20,7 @@ public abstract class MouseHandlerMixin {
 
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void quickhands$onButton(long handle, MouseButtonInfo button, int action, CallbackInfo ci) {
-        if (handle == minecraft.getWindow().handle() && minecraft.gui.screen() == null && minecraft.gui.overlay() == null
+        if (handle == minecraft.getWindow().handle() && minecraft.screen == null && minecraft.getOverlay() == null
                 && MouseMode.get().onButton(button.button(), action == 1)) {
             ci.cancel();
         }

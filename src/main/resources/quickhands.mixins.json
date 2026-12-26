@@ -3,6 +3,6 @@
   "package": "dev.quickhands.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["FurnaceRecipesAccessor"],
-  "client": ["GameRendererMixin", "HudMixin", "MinecraftMixin", "MouseHandlerMixin"],
+  "client": ["GameRendererMixin", "GuiMixin", "MinecraftMixin", "MouseHandlerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

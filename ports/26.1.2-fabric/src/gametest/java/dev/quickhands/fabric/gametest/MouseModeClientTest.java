@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientLevelContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
@@ -41,7 +41,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         // Most steps drag more than once.
         QuickHands.config().setLeaveAfterDrag(false);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            Wall wall = new Wall(context, world.getServer(), world.getConnection());
+            Wall wall = new Wall(context, world.getServer(), world.getClientLevel());
             wall.build();
             entering(context, wall);
             filling(context, wall);
@@ -172,7 +172,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(2);
         check(!active(context), "the second Esc should leave mouse mode");
-        check(context.computeOnClient(minecraft -> minecraft.gui.screen() == null), "Esc opened the pause menu");
+        check(context.computeOnClient(minecraft -> minecraft.screen == null), "Esc opened the pause menu");
         check(grabbed(context), "the mouse was not taken back");
         context.takeScreenshot("5-left");
     }
@@ -216,7 +216,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         context.runOnClient(minecraft -> minecraft.reloadResourcePacks());
         context.waitTicks(3);
         context.getInput().releaseMouse(LEFT);
-        context.waitFor(minecraft -> minecraft.gui.overlay() == null);
+        context.waitFor(minecraft -> minecraft.getOverlay() == null);
         context.waitTicks(3);
         note(problems, "a resource reload left the drag running", selected(context) == 0);
         finish(context, wall, problems, "a resource reload");
@@ -319,7 +319,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
         context.setScreen(() -> null);
         context.waitTicks(2);
         note(problems, "the mouse was not taken back after " + after + context.computeOnClient(minecraft ->
-                " (health " + minecraft.player.getHealth() + ", screen " + minecraft.gui.screen() + ")"), grabbed(context));
+                " (health " + minecraft.player.getHealth() + ", screen " + minecraft.screen + ")"), grabbed(context));
     }
 
     /** The test framework reports the window as always in front, so the game is told directly. */
@@ -483,7 +483,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
     }
 
     /** Two rows of four furnaces, counted from the top left, in front of the player. */
-    record Wall(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+    record Wall(ClientGameTestContext context, TestServerContext server, TestClientLevelContext level) {
         void build() {
             command("gamemode survival @a");
             command("time set noon");
@@ -492,7 +492,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
                 command("setblock " + at(i) + " furnace[facing=north]");
             }
             context.waitTicks(20);
-            connection.waitForChunksRender();
+            level.waitForChunksRender();
         }
 
         /** Empty furnaces, the player back in front of them, and this in the hand. */
@@ -528,7 +528,7 @@ public final class MouseModeClientTest implements FabricClientGameTest {
 
         void pointAt(Vec3 point) {
             Vector2f at = context.computeOnClient(minecraft -> {
-                var camera = minecraft.gameRenderer.mainCamera();
+                var camera = minecraft.gameRenderer.getMainCamera();
                 return new ScreenProjector(camera.getViewRotationProjectionMatrix(new Matrix4f()), camera.position(),
                         minecraft.getWindow().getScreenWidth(), minecraft.getWindow().getScreenHeight()).project(point);
             });

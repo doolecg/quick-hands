@@ -136,11 +136,11 @@ public final class MouseMode {
     }
 
     private void enter(Minecraft minecraft) {
-        if (!QuickHands.config().enabled() || minecraft.gui.screen() != null || !usable(minecraft.player)) {
+        if (!QuickHands.config().enabled() || minecraft.screen != null || !usable(minecraft.player)) {
             return;
         }
         if (!link.serverHasMod()) {
-            minecraft.gui.hud.setOverlayMessage(Component.translatable("quickhands.not_on_server"), false);
+            minecraft.gui.setOverlayMessage(Component.translatable("quickhands.not_on_server"), false);
             return;
         }
         active = true;
@@ -167,7 +167,7 @@ public final class MouseMode {
         hovered = null;
         panel = null;
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gui.screen() == null && minecraft.player != null) {
+        if (minecraft.screen == null && minecraft.player != null) {
             minecraft.mouseHandler.grabMouse();
         }
     }
@@ -190,7 +190,7 @@ public final class MouseMode {
         }
         if (active) {
             // The game takes the mouse back by itself whenever a screen closes, even one that was never seen.
-            if (minecraft.gui.screen() != null || minecraft.gui.overlay() != null || !usable(minecraft.player)
+            if (minecraft.screen != null || minecraft.getOverlay() != null || !usable(minecraft.player)
                     || minecraft.mouseHandler.isMouseGrabbed()) {
                 leave();
             } else if (!minecraft.isWindowActive()) {
@@ -215,7 +215,7 @@ public final class MouseMode {
 
     private void lookAhead(Minecraft minecraft) {
         Spot before = lookedAt;
-        lookedAt = !active && QuickHands.config().enabled() && usable(minecraft.player) && minecraft.gui.screen() == null
+        lookedAt = !active && QuickHands.config().enabled() && usable(minecraft.player) && minecraft.screen == null
                 && minecraft.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 ? Spot.at(minecraft.level, hit.getBlockPos(), hit.getDirection()) : null;
         if (lookedAt != null && (before == null || !before.target().key().equals(lookedAt.target().key()))) {
@@ -237,7 +237,7 @@ public final class MouseMode {
             return;
         }
         if (!link.serverHasMod()) {
-            minecraft.gui.hud.setOverlayMessage(Component.translatable("quickhands.not_on_server"), false);
+            minecraft.gui.setOverlayMessage(Component.translatable("quickhands.not_on_server"), false);
             return;
         }
         spots.forEach(spot -> faces.put(spot.pos(), spot.face()));
@@ -250,7 +250,7 @@ public final class MouseMode {
         if (minecraft.player == null) {
             return List.of();
         }
-        if (minecraft.gui.screen() != null || active || !QuickHands.config().enabled() || !usable(minecraft.player)
+        if (minecraft.screen != null || active || !QuickHands.config().enabled() || !usable(minecraft.player)
                 || !takeAll.key().isDown() && !putAll.key().isDown()) {
             viewPath.reset(minecraft.player);
             return List.of();
@@ -545,20 +545,20 @@ public final class MouseMode {
         if (minecraft.level == null || minecraft.player == null) {
             return;
         }
-        if (active && minecraft.gui.screen() == null) {
+        if (active && minecraft.screen == null) {
             followCursor(minecraft);
             updatePanel(minecraft);
         }
-        if (minecraft.gui.hud.isHidden()) {
+        if (minecraft.options.hideGui) {
             return;
         }
-        Camera camera = minecraft.gameRenderer.mainCamera();
+        Camera camera = minecraft.gameRenderer.getMainCamera();
         ScreenProjector projector = new ScreenProjector(camera.getViewRotationProjectionMatrix(new Matrix4f()),
                 camera.position(), graphics.guiWidth(), graphics.guiHeight());
         if (active) {
             drawSweep(minecraft, graphics, camera, projector);
             Overlay.modeIcon(graphics, minecraft);
-        } else if (lookedAt != null && minecraft.gui.screen() == null && QuickHands.config().keyHints() && link.serverHasMod()
+        } else if (lookedAt != null && minecraft.screen == null && QuickHands.config().keyHints() && link.serverHasMod()
                 && Util.getMillis() - lookedAtSince >= REST_MILLIS) {
             List<Action> offered = lookedAt.target().port().actions();
             Overlay.keyHints(graphics, minecraft.font, Stream.of(takeAll, putAll)
