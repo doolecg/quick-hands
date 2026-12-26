@@ -9,3 +9,6 @@ run/
 .project
 .settings/
 bin/
+
+# Too large for git. tools/promo/render.py makes it.
+docs/store/quick-hands.mp4
