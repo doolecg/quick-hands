@@ -15,6 +15,7 @@
 </p>
 
 <p align="center">
+  <a href="https://discord.gg/2vVK69Byt2">Discord</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
   <a href="#good-to-know">Good to know</a> ·
@@ -168,6 +169,8 @@ Tests in the game:
 ## Report a problem
 
 [Open an issue](https://github.com/doolecg/quick-hands/issues) with the version of the mod and the loader, what you did, and the game log.
+
+For questions and help, join the [Discord](https://discord.gg/2vVK69Byt2).
 
 ## Licence
 
